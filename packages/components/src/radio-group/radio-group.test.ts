@@ -1,7 +1,7 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../utilities/storybook/playwright.js';
 
 // The radios fade to their disabled style with a CSS transition; take the
 // screenshot once transitions have ended.

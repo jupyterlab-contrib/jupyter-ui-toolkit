@@ -1,7 +1,7 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../utilities/storybook/playwright.js';
 
 // WebKit renders today's date as the placeholder of an empty date input, which
 // would make the snapshots change every day. Hide that text in WebKit, while

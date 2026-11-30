@@ -1,9 +1,11 @@
-import * as JupyterComponents from '../src/index-rollup';
-import { themes } from '@storybook/theming';
+import { themes } from 'storybook/theming';
+import { allComponents } from '../src/custom-elements';
+import { provideJupyterDesignSystem } from '../src/jupyter-design-system';
 import { withTheme } from '../src/utilities/storybook';
 
-// Ensure the components are not tree shaked.
-JupyterComponents;
+// Register the components explicitly; the package is flagged as side-effect
+// free, so a bare import would be tree-shaken from the production build.
+provideJupyterDesignSystem().register(allComponents);
 
 const parameters = {
   actions: { argTypesRegex: '^on[A-Z].*' },
@@ -18,17 +20,10 @@ const parameters = {
     theme: themes.dark
   },
   backgrounds: {
-    default: 'dark',
-    values: [
-      {
-        name: 'light',
-        value: '#f9f9f9'
-      },
-      {
-        name: 'dark',
-        value: '#252526'
-      }
-    ]
+    options: {
+      light: { name: 'light', value: '#f9f9f9' },
+      dark: { name: 'dark', value: '#252526' }
+    }
   }
 };
 
@@ -36,7 +31,6 @@ const globalTypes = {
   accent: {
     name: 'Accent color',
     description: 'Theme accent color for components',
-    defaultValue: '#006CBE',
     toolbar: {
       title: 'Accent color',
       icon: 'paintbrush',
@@ -52,7 +46,6 @@ const globalTypes = {
   density: {
     name: 'Density',
     description: 'UI element density',
-    defaultValue: 0,
     toolbar: {
       title: 'Density',
       icon: 'grow',
@@ -68,9 +61,17 @@ const globalTypes = {
   }
 };
 
+const initialGlobals = {
+  accent: '#006CBE',
+  density: 0,
+  backgrounds: { value: 'dark' }
+};
+
 const preview = {
   parameters,
   globalTypes,
+  initialGlobals,
+  tags: ['autodocs'],
   decorators: [withTheme]
 };
 

@@ -1,6 +1,11 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
-import type { HtmlRenderer, Meta, StoryObj, StoryFn } from '@storybook/html';
+import type {
+  HtmlRenderer,
+  Meta,
+  StoryObj,
+  StoryFn
+} from '@storybook/html-vite';
 
 export default {
   title: 'Components/Accordion',

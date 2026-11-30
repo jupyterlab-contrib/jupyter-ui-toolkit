@@ -1,7 +1,7 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
-import type { StoryFn, Meta, StoryObj } from '@storybook/html';
+import type { StoryFn, Meta, StoryObj } from '@storybook/html-vite';
 
 export default {
   title: 'Components/Tooltip',
@@ -14,7 +14,7 @@ export default {
     delay: {
       description: 'Delay to display the tooltip (in ms)',
       table: {
-        defaultValue: { summary: 300 }
+        defaultValue: { summary: '300' }
       },
       control: { type: 'range', min: 0, max: 2000, step: 100 }
     }

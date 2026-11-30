@@ -7,7 +7,7 @@ import { parseColor } from '@microsoft/fast-colors';
 import { SwatchRGB } from '../../color/swatch.js';
 import { StandardLuminance } from '../../color/utilities/base-layer-luminance.js';
 import { isDark } from '../../color/utilities/is-dark.js';
-import { StoryContext } from '@storybook/html';
+import { StoryContext } from '@storybook/html-vite';
 import { DesignSystemProvider } from '../../design-system-provider/index.js';
 import type { Button } from '../../button/index.js';
 import { Icon } from '../../icon/index.js';
@@ -46,7 +46,11 @@ export function withTheme(story: any, context: StoryContext): HTMLElement {
   theme.style.width = '100%';
   theme.accentColor = context.globals.accent ?? '#DA1A5F';
 
-  const background = context.globals.backgrounds?.value ?? '#252526';
+  // The backgrounds global holds the key of the selected background option.
+  const backgroundKey = context.globals.backgrounds?.value;
+  const background =
+    context.parameters.backgrounds?.options?.[backgroundKey]?.value ??
+    '#252526';
   theme.fillColor = background;
   const parsedBackground = parseColor(background)!;
   const dark = isDark(
