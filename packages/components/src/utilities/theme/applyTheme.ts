@@ -78,7 +78,7 @@ interface IConverter<
     | null
     | Array<any>
     | symbol
-    // eslint-disable-next-line @typescript-eslint/ban-types
+    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
     | {}
 > {
   /**
