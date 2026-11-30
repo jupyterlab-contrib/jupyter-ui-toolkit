@@ -1,7 +1,7 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../utilities/storybook/playwright.js';
 import { Tooltip } from './index.js';
 
 test('Default', async ({ page }) => {

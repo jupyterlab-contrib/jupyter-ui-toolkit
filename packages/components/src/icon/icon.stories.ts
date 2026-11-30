@@ -1,4 +1,4 @@
-import type { StoryFn, Meta, StoryObj } from '@storybook/html';
+import type { StoryFn, Meta, StoryObj } from '@storybook/html-vite';
 import { Icon } from './index';
 
 // Register the icon with proper SVG formatting

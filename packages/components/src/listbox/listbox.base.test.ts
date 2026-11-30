@@ -6,7 +6,7 @@ import type {
   ListboxElement as FASTListboxType,
   ListboxOption as FASTOption
 } from '@microsoft/fast-foundation';
-import test, { expect } from '@playwright/test';
+import test, { expect } from '../utilities/storybook/playwright.js';
 
 type jpListbox = HTMLElement & FASTListboxType;
 
