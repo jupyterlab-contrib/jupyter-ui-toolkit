@@ -14,26 +14,31 @@ questions about these issues.
 
 ## Development installation
 
-You will need to install `yarn` (for example with `npm install --global yarn && yarn set version berry`).
+You will need [Node.js](https://nodejs.org) and the [`jupyter-builder`](https://github.com/jupyterlab/jupyter-builder)
+Python package, which provides `jlpm`, a pinned version of `yarn`:
+
+```sh
+pip install jupyter-builder
+```
 
 To build the components packages, execute:
 
 ```sh
-yarn install
-yarn build
+jlpm install
+jlpm build
 ```
 
 Then to interactively test or develop web components:
 
 ```sh
 cd packages/components
-yarn start
+jlpm start
 ```
 
 ### React components
 
 The react components wrapper are initialized using [custom-element-react-wrappers](https://github.com/break-stuff/cem-tools/tree/main/packages/react-wrappers).
-The initialization can be reproduced by running in `packages/components` the script `yarn run build:react`.
+The initialization can be reproduced by running in `packages/components` the script `jlpm run build:react`.
 Unfortunately the initial code needs lots of changes to be usable in this case:
 
 - Changing the typing to inherit from `React.AllHTMLAttributes` - minus some event handlers that needs to be overridden.
@@ -53,12 +58,12 @@ useImperativeHandle(forwardedRef, () => ref.current, [ref.current]);
 To test locally the JupyterLab demo extension, using `conda` package manager:
 
 ```sh
-conda create -n jupyter-toolkit -c conda-forge -y nodejs yarn=3 jupyterlab=4
+conda create -n jupyter-toolkit -c conda-forge -y nodejs jupyter-builder jupyterlab=4.0
 conda activate jupyter-toolkit
-yarn install
-yarn build
+jlpm install
+jlpm build
 pip install -e .
-jupyter labextension develop --overwrite .
+jupyter-builder develop --overwrite .
 ```
 
 ## General Guidelines for Contributing
@@ -76,7 +81,7 @@ code style from the conversation when reviewing pull requests, thereby
 speeding up the review process.
 
 You may use the prettier npm script (e.g.
-`yarn prettier`) to format the entire code base.
+`jlpm prettier`) to format the entire code base.
 We recommend installing a prettier extension for your code editor and
 configuring it to format your code with a keyboard shortcut or
 automatically on save.

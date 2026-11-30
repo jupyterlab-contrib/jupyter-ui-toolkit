@@ -6,7 +6,7 @@ from packaging.version import parse as parse_version
 from pathlib import Path
 from subprocess import run
 
-LERNA_CMD = "yarn run lerna version --no-push --force-publish --no-git-tag-version"
+LERNA_CMD = "jlpm run lerna version --no-push --force-publish --no-git-tag-version"
 
 
 ENC = dict(encoding="utf-8")
@@ -45,7 +45,7 @@ def bump():
     if args.force:
         lerna_cmd += " --yes"
 
-    run("yarn install", shell=True, check=True, cwd=ROOT)
+    run("jlpm install", shell=True, check=True, cwd=ROOT)
     run(lerna_cmd, shell=True, check=True, cwd=ROOT)
 
     # HERE = Path(__file__).parent.parent.resolve()
