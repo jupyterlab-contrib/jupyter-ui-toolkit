@@ -25,7 +25,7 @@
   "scripts": {
     "start": "storybook dev -p 6006",
     "start:ci": "storybook dev -p 6006 --ci --quiet",
-    "build": "rollup -c && tsc -p ./tsconfig.json",
+    "build": "rollup -c && tsc -p ./tsconfig.build.json",
     "build:cem": "custom-elements-manifest analyze",
     "build:docs": "storybook build",
     "build:react": "BUILD_REACT=1 jlpm run build:cem",
