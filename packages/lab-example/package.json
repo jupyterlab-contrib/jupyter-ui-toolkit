@@ -31,7 +31,7 @@
     "build": "yarn run build:lib && yarn run build:labextension:dev",
     "build:prod": "yarn run clean && yarn run build:lib && yarn run build:labextension",
     "build:labextension": "jupyter-builder build --core-version 4.0.13 .",
-    "build:labextension:dev": "jupyter-builder build --core-version 4.0.13 --development .",
+    "build:labextension:dev": "jupyter-builder build --core-version 4.0.13 --development True .",
     "build:lib": "tsc",
     "clean": "yarn run clean:lib",
     "clean:lib": "rimraf lib tsconfig.tsbuildinfo",

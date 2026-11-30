@@ -127,7 +127,7 @@ jobs:
         run: jlpm install
 
       - name: Build Toolkit 🏗
-        run: jlpm run lerna run --scope @jupyter/web-components --scope @jupyter/react-components build
+        run: jlpm workspaces foreach -tv --include @jupyter/web-components --include @jupyter/react-components run build
 
   build-docs:
     runs-on: ubuntu-latest
