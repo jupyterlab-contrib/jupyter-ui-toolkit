@@ -79,6 +79,10 @@ before-build-npm = [
     "jlpm build:prod"
 ]
 before-build-python = ["jlpm clean:all"]
+before-bump-version = [
+    "python -m pip install -U jupyter-builder",
+    "jlpm"
+]
 
 [tool.check-wheel-contents]
 ignore = ["W002"]
