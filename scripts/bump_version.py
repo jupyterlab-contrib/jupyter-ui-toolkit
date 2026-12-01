@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import os
 from packaging.version import parse as parse_version
 from pathlib import Path
 from subprocess import run
@@ -63,8 +64,9 @@ def bump():
     # bump the JS packages version
     bump_workspaces(js_version)
 
-    # update the lock file with the new dependency ranges
-    run("jlpm install", shell=True, check=True, cwd=ROOT)
+    # update the lock file with the new dependency ranges.
+    env = {**os.environ, "YARN_ENABLE_IMMUTABLE_INSTALLS": "false"}
+    run("jlpm install", shell=True, check=True, cwd=ROOT, env=env)
 
 
 if __name__ == "__main__":
