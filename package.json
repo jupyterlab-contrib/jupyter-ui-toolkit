@@ -22,14 +22,14 @@
         "packages/*"
     ],
     "scripts": {
-        "build": "yarn workspaces foreach -tv --exclude @jupyter/root-ui-toolkit run build",
-        "build:prod": "yarn workspaces foreach -tv --include @jupyter/web-components --include @jupyter/react-components run build && yarn workspace jupyter-ui-demo run build:prod",
-        "clean": "yarn workspaces foreach -v --exclude @jupyter/root-ui-toolkit run clean",
-        "format": "yarn stylelint && prettier --write \"**/*{.ts,.tsx,.js,.jsx,.css,.json,.md}\"",
-        "format:check": "yarn stylelint:check && prettier --list-different \"**/*{.ts,.tsx,.js,.jsx,.css,.json,.md}\"",
-        "lint": "yarn workspaces foreach -v --exclude @jupyter/root-ui-toolkit run eslint",
-        "lint:check": "yarn workspaces foreach -v --exclude @jupyter/root-ui-toolkit run eslint:check",
-        "stylelint": "yarn stylelint:check --fix",
+        "build": "jlpm workspaces foreach -tv --exclude @jupyter/root-ui-toolkit run build",
+        "build:prod": "jlpm workspaces foreach -tv --include @jupyter/web-components --include @jupyter/react-components run build && jlpm workspace jupyter-ui-demo run build:prod",
+        "clean": "jlpm workspaces foreach -v --exclude @jupyter/root-ui-toolkit run clean",
+        "format": "jlpm stylelint && prettier --write \"**/*{.ts,.tsx,.js,.jsx,.css,.json,.md}\"",
+        "format:check": "jlpm stylelint:check && prettier --list-different \"**/*{.ts,.tsx,.js,.jsx,.css,.json,.md}\"",
+        "lint": "jlpm workspaces foreach -v --exclude @jupyter/root-ui-toolkit run eslint",
+        "lint:check": "jlpm workspaces foreach -v --exclude @jupyter/root-ui-toolkit run eslint:check",
+        "stylelint": "jlpm stylelint:check --fix",
         "stylelint:check": "stylelint --cache \"packages/lab-example/style/**/*.css\""
     },
     "devDependencies": {
