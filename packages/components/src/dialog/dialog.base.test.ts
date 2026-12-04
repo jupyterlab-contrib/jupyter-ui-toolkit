@@ -3,7 +3,7 @@
 // Distributed under the terms of the Modified BSD License.
 
 import type { Dialog as JpDialogType } from '@microsoft/fast-foundation';
-import test, { expect } from '@playwright/test';
+import test, { expect } from '../utilities/storybook/playwright.js';
 
 type JpDialog = HTMLElement & JpDialogType;
 

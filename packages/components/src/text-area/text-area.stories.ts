@@ -1,8 +1,8 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
-import type { StoryFn, Meta, StoryObj } from '@storybook/html';
-import { action } from '@storybook/addon-actions';
+import type { StoryFn, Meta, StoryObj } from '@storybook/html-vite';
+import { action } from 'storybook/actions';
 import { TextArea } from './index.js';
 
 export default {

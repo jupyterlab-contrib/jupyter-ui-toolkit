@@ -1,7 +1,7 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
-import { Meta, StoryFn, StoryObj } from '@storybook/html';
+import { Meta, StoryFn, StoryObj } from '@storybook/html-vite';
 
 export default {
   title: 'Components/Disclosure',

@@ -1,7 +1,7 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
-import type { Meta, StoryFn, StoryObj } from '@storybook/html';
-import { action } from '@storybook/addon-actions';
+import type { Meta, StoryFn, StoryObj } from '@storybook/html-vite';
+import { action } from 'storybook/actions';
 import { Checkbox } from './index.js';
 
 export default {

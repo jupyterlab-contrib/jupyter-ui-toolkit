@@ -43,6 +43,8 @@ export default [
       commonjs(),
       // Don't output declarations as they gonna be produced in a second step
       typescript({
+        // The default tsconfig.json is the IDE configuration (no emit).
+        tsconfig: 'tsconfig.build.json',
         declaration: false,
         declarationDir: undefined
       }),
