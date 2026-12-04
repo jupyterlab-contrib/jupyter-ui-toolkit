@@ -35,9 +35,18 @@ jobs:
             pip-3.15-
             pip-
 
+      - name: Install dependencies
+        # Use JLab 4.0.x branch because otherwise this will not bring
+        # the current toolkit version but the core version one.
+        # jupyter-builder is installed last so that its `jlpm` takes precedence
+        # over the one shipped with jupyterlab.
+        run: |
+          python -m pip install -U jupyterlab~=4.0.0
+          python -m pip install -U jupyter-builder
+
       - name: Get yarn cache directory path
         id: yarn-cache-dir-path
-        run: echo "::set-output name=dir::$(yarn cache dir)"
+        run: echo "dir=$(jlpm config get cacheFolder)" >> $GITHUB_OUTPUT
       - name: Setup yarn cache
         uses: actions/cache@v6
         id: yarn-cache # use this to check for `cache-hit` (`steps.yarn-cache.outputs.cache-hit != 'true'`)
@@ -47,10 +56,6 @@ jobs:
           restore-keys: |
             yarn-
 
-      - name: Install dependencies
-        # Use JLab 4.0.x branch because otherwise this will not bring
-        # the current toolkit version but the core version one.
-        run: python -m pip install -U jupyterlab~=4.0.0
       - name: Build the extension
         run: |
           set -eux
