@@ -26,9 +26,17 @@ jobs:
         with:
           node-version: '26'
 
+      - name: Setup Python 🐍
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.15'
+
+      - name: Install jupyter-builder 📦
+        run: python -m pip install jupyter-builder
+
       - name: Get yarn cache directory path
         id: yarn-cache-dir-path
-        run: echo "dir=$(yarn config get cacheFolder)" >> $GITHUB_OUTPUT
+        run: echo "dir=$(jlpm config get cacheFolder)" >> $GITHUB_OUTPUT
 
       - name: Setup yarn cache
         uses: actions/cache@v6
@@ -42,7 +50,7 @@ jobs:
       - name: Install Dependencies 📥
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
-        run: yarn install
+        run: jlpm install
 
       - name: Set up browser cache
         uses: actions/cache@v6
@@ -52,18 +60,18 @@ jobs:
           key: ${{ runner.os }}-pw-${{ hashFiles('yarn.lock') }}
 
       - name: Install Playwright Browsers
-        run: yarn run playwright install --with-deps --only-shell
+        run: jlpm run playwright install --with-deps --only-shell
         working-directory: packages/components
 
       - name: Run Visual Tests 🧪
-        run: yarn run test:visual
+        run: jlpm run test:visual
         working-directory: packages/components
 
       - name: Update Snapshots
         if: ${{ failure() }}
         run: |
           mv test-results test-assets
-          yarn run test:visual -u
+          jlpm run test:visual -u
         working-directory: packages/components
 
       - uses: actions/upload-artifact@v7

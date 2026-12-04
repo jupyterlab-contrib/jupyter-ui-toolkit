@@ -11,6 +11,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  test-bump-version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout 🛎️
+        uses: actions/checkout@v7
+
+      - name: Setup Python 🐍
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.15'
+
+      - name: Setup Node 💾
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: Install Dependencies 📥
+        run: python -m pip install hatch jupyter-builder
+
+      - name: Bump Version 🔖
+        run: python scripts/bump_version.py --force 9.9.9
+
+      - name: Check Bumped Packages 🧪
+        run: |
+          set -eu
+          for file in package.json packages/*/package.json; do
+            version=$(jq -r .version "$file")
+            echo "$file: $version"
+            test "$version" = "9.9.9"
+          done
+
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -23,9 +55,17 @@ jobs:
         with:
           node-version: '26'
 
+      - name: Setup Python 🐍
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.15'
+
+      - name: Install jupyter-builder 📦
+        run: python -m pip install jupyter-builder
+
       - name: Get yarn cache directory path
         id: yarn-cache-dir-path
-        run: echo "::set-output name=dir::$(yarn cache dir)"
+        run: echo "dir=$(jlpm config get cacheFolder)" >> $GITHUB_OUTPUT
       - name: Setup yarn cache
         uses: actions/cache@v6
         id: yarn-cache # use this to check for `cache-hit` (`steps.yarn-cache.outputs.cache-hit != 'true'`)
@@ -36,10 +76,10 @@ jobs:
             yarn-
 
       - name: Install Dependencies 📥
-        run: yarn install
+        run: jlpm install
 
       - name: Run Tests 🧪
-        run: yarn run test
+        run: jlpm run test
         working-directory: packages/components
 
   lint:
@@ -54,9 +94,17 @@ jobs:
         with:
           node-version: '26'
 
+      - name: Setup Python 🐍
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.15'
+
+      - name: Install jupyter-builder 📦
+        run: python -m pip install jupyter-builder
+
       - name: Get yarn cache directory path
         id: yarn-cache-dir-path
-        run: echo "::set-output name=dir::$(yarn cache dir)"
+        run: echo "dir=$(jlpm config get cacheFolder)" >> $GITHUB_OUTPUT
       - name: Setup yarn cache
         uses: actions/cache@v6
         id: yarn-cache # use this to check for `cache-hit` (`steps.yarn-cache.outputs.cache-hit != 'true'`)
@@ -67,13 +115,13 @@ jobs:
             yarn-
 
       - name: Install Dependencies 📥
-        run: yarn install
+        run: jlpm install
 
       - name: Run Lint Check 🔍
-        run: yarn run lint:check
+        run: jlpm run lint:check
 
       - name: Run Format Check 🌸
-        run: yarn run format:check
+        run: jlpm run format:check
 
   build-toolkit:
     runs-on: ubuntu-latest
@@ -87,9 +135,17 @@ jobs:
         with:
           node-version: '26'
 
+      - name: Setup Python 🐍
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.15'
+
+      - name: Install jupyter-builder 📦
+        run: python -m pip install jupyter-builder
+
       - name: Get yarn cache directory path
         id: yarn-cache-dir-path
-        run: echo "::set-output name=dir::$(yarn cache dir)"
+        run: echo "dir=$(jlpm config get cacheFolder)" >> $GITHUB_OUTPUT
       - name: Setup yarn cache
         uses: actions/cache@v6
         id: yarn-cache # use this to check for `cache-hit` (`steps.yarn-cache.outputs.cache-hit != 'true'`)
@@ -100,10 +156,10 @@ jobs:
             yarn-
 
       - name: Install Dependencies 📥
-        run: yarn install
+        run: jlpm install
 
       - name: Build Toolkit 🏗
-        run: yarn run lerna run --scope @jupyter/web-components --scope @jupyter/react-components build
+        run: jlpm workspaces foreach -tv --include @jupyter/web-components --include @jupyter/react-components run build
 
   build-docs:
     runs-on: ubuntu-latest
@@ -117,9 +173,17 @@ jobs:
         with:
           node-version: '26'
 
+      - name: Setup Python 🐍
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.15'
+
+      - name: Install jupyter-builder 📦
+        run: python -m pip install jupyter-builder
+
       - name: Get yarn cache directory path
         id: yarn-cache-dir-path
-        run: echo "::set-output name=dir::$(yarn cache dir)"
+        run: echo "dir=$(jlpm config get cacheFolder)" >> $GITHUB_OUTPUT
       - name: Setup yarn cache
         uses: actions/cache@v6
         id: yarn-cache # use this to check for `cache-hit` (`steps.yarn-cache.outputs.cache-hit != 'true'`)
@@ -130,8 +194,8 @@ jobs:
             yarn-
 
       - name: Install Dependencies 📥
-        run: yarn install
+        run: jlpm install
 
       - name: Build Docs 🏗
-        run: yarn run build:docs
+        run: jlpm run build:docs
         working-directory: packages/components

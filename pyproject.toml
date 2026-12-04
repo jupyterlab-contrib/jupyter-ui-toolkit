@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling>=1.5.0", "jupyterlab>=4.0.0,<4.1.0", "hatch-nodejs-version"]
+requires = ["hatchling>=1.5.0", "jupyter-builder>=1.3.1", "hatch-nodejs-version"]
 build-backend = "hatchling.build"
 
 [project]
@@ -29,6 +29,7 @@ dynamic = ["version", "description", "authors", "urls", "keywords"]
 [project.optional-dependencies]
 dev = [
     "hatch>=1.5.0",
+    "jupyter-builder>=1.3.1",
     "jupyterlab~=4.0.0"
 ]
 
@@ -73,11 +74,15 @@ version_cmd = "python scripts/bump_version.py --force"
 
 [tool.jupyter-releaser.hooks]
 before-build-npm = [
-    "python -m pip install 'jupyterlab>=4.0.0,<4.1.0'",
+    "python -m pip install 'jupyter-builder>=1.3.1'",
     "jlpm",
     "jlpm build:prod"
 ]
 before-build-python = ["jlpm clean:all"]
+before-bump-version = [
+    "python -m pip install -U jupyter-builder",
+    "jlpm"
+]
 
 [tool.check-wheel-contents]
 ignore = ["W002"]
