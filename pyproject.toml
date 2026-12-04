@@ -30,7 +30,7 @@ dynamic = ["version", "description", "authors", "urls", "keywords"]
 dev = [
     "hatch>=1.5.0",
     "jupyter-builder>=1.3.1",
-    "jupyterlab~=4.0.0"
+    "jupyterlab>=4.0.0,<5"
 ]
 
 [tool.hatch.version]
@@ -41,7 +41,7 @@ fields = ["description", "authors", "urls"]
 
 [tool.hatch.build.targets.sdist]
 artifacts = ["jupyter_ui_demo/labextension"]
-exclude = [".github", "binder"]
+exclude = [".github"]
 
 [tool.hatch.build.targets.wheel.shared-data]
 "jupyter_ui_demo/labextension" = "share/jupyter/labextensions/jupyter-ui-demo"
