@@ -27,7 +27,11 @@ module.exports = {
     '@typescript-eslint/no-explicit-any': 'off',
     '@typescript-eslint/no-namespace': 'off',
     '@typescript-eslint/no-use-before-define': 'off',
-    '@typescript-eslint/quotes': [
+    // Was a warning in the typescript-eslint v5 recommended set, moved to the
+    // `strict` set since v6. Keep it as before.
+    '@typescript-eslint/no-non-null-assertion': 'warn',
+    // `@typescript-eslint/quotes` was removed in typescript-eslint v8.
+    quotes: [
       'error',
       'single',
       { avoidEscape: true, allowTemplateLiterals: false }
