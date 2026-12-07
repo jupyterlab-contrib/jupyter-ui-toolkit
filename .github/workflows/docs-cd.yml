@@ -63,7 +63,7 @@ jobs:
           PREFIX=$(python -c "import sys; print(sys.prefix)")
           REMOTE_ENTRY=$(ls "$PREFIX"/share/jupyter/labextensions/jupyter-ui-demo/static/remoteEntry.*.js)
           for pkg in web-components react-components; do
-            grep -qF "\"@jupyter/${pkg}\",\"${DEMO_TOOLKIT_VERSION}\"" "$REMOTE_ENTRY"
+            grep -qE "name: *\"@jupyter/${pkg}\", *version: *\"${DEMO_TOOLKIT_VERSION//./\\.}\"" "$REMOTE_ENTRY"
           done
 
       - name: Build JupyterLite 🔧
