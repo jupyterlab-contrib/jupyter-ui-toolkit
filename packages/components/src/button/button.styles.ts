@@ -48,6 +48,11 @@ export const buttonStyles: (
     }
 
     ${BaseButtonStyles}
+
+    /* TODO: REVERT - temporary marker to check the JupyterLite deployment uses this build */
+    :host {
+      background: hotpink;
+    }
   `.withBehaviors(
     forcedColorsStylesheetBehavior(css`
       :host([disabled]),
@@ -158,6 +163,11 @@ export const buttonStyles: (
       'stealth',
       css`
         ${StealthButtonStyles}
+
+        /* TODO: REVERT - temporary marker to check the JupyterLite deployment uses this build */
+        :host([appearance='stealth']) {
+          background: hotpink;
+        }
       `.withBehaviors(
         forcedColorsStylesheetBehavior(css`
           :host([appearance='stealth'][disabled]) {
