@@ -377,7 +377,7 @@ export class DelegatesARIAToolbar {
  * TODO: https://github.com/microsoft/fast/issues/3317
  * @internal
  */
-// eslint-disable-next-line @typescript-eslint/no-empty-interface
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface DelegatesARIAToolbar extends ARIAGlobalStatesAndProperties {}
 applyMixins(DelegatesARIAToolbar, ARIAGlobalStatesAndProperties);
 

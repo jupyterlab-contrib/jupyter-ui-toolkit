@@ -29,7 +29,7 @@
     "prettier": "prettier --config ../../.prettierrc --write \"**/*.{ts,js,md}\"",
     "eslint:check": "echo \"FIXME\" || eslint . --ext .js",
     "eslint": "echo \"FIXME\" || eslint . --ext .js --fix",
-    "prepublishOnly": "rimraf README.md && cp ../../README.md . && yarn run build"
+    "prepublishOnly": "rimraf README.md && cp ../../README.md . && jlpm run build"
   },
   "dependencies": {
     "@jupyter/web-components": "^0.17.1",
@@ -42,7 +42,7 @@
     "eslint-plugin-import": "^2.25.2",
     "prettier": "^3.0.0",
     "rimraf": "^5.0.1",
-    "typescript": "~5.2.2"
+    "typescript": "~5.9.3"
   },
   "publishConfig": {
     "access": "public"
