@@ -7,7 +7,7 @@ import type {
   Select as JpSelectType
 } from '@microsoft/fast-foundation';
 import { ArrowKeys } from '@microsoft/fast-web-utilities';
-import test, { expect } from '@playwright/test';
+import test, { expect } from '../utilities/storybook/playwright.js';
 
 type JpSelect = HTMLElement & JpSelectType;
 

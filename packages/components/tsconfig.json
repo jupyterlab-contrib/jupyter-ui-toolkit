@@ -1,13 +1,35 @@
+// TypeScript configuration for the IDE (and the tools that pick up the closest
+// tsconfig.json by default). It does not emit anything; the library is built
+// with tsconfig.build.json.
+//
+// Why a separate file? Editors only detect files named `tsconfig.json`, and use
+// the closest one that includes the opened file. If this file excluded the
+// stories (as the build configuration does), the editor would fall back to the
+// repository root tsconfig.json, whose `moduleResolution: "node"` cannot
+// resolve the Storybook packages, and would report errors in every story.
+//
+// Other tools reading this file:
+//   - ESLint (`parserOptions.project` in .eslintrc.cjs) for type-aware rules.
+//   - Vite, when Storybook transpiles TypeScript files: it only reads a few
+//     transpilation options (`target`, `useDefineForClassFields`,
+//     `experimentalDecorators`...). Those come from tsconfigbase.json and must
+//     stay as they are for the FAST decorators (`@attr`, `@observable`) to work.
 {
   "extends": "./tsconfigbase.json",
-  "include": ["src"],
-  "exclude": [
-    "node_modules",
-    "src/**/*.spec.ts",
-    "src/**/*.stories.ts",
-    "src/**/*.stories.mdx",
-    "src/**/fixtures/",
-    "src/utilities/storybook/",
-    "playwright.config.ts"
-  ]
+  "compilerOptions": {
+    // Storybook 10 packages expose their types only through the `exports`
+    // field of their package.json, which `moduleResolution: "node"` ignores.
+    "moduleResolution": "bundler",
+    // Storybook 10 type declarations require TypeScript >= 5.4 (`NoInfer`),
+    // while this repository uses TypeScript ~5.2.
+    "skipLibCheck": true,
+    // Files outside `src` (Storybook and Playwright configurations) are
+    // included, so widen the base `rootDir`.
+    "rootDir": ".",
+    "noEmit": true,
+    // `jest` for the unit tests (*.spec.ts).
+    "types": ["jest", "node", "webpack-env"]
+  },
+  "include": ["src", ".storybook", "playwright.config.ts"],
+  "exclude": ["node_modules"]
 }

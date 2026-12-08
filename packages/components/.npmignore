@@ -22,8 +22,8 @@ storybook-static/
 api-extractor.json
 jest.config.js
 tsconfig.json
+tsconfig.build.json
 tsconfigbase.json
-tsconfig.storybook.json
 rollup.config.js
 playwright.config.ts
 tsconfig.playwright.*

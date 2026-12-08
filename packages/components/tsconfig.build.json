@@ -1,0 +1,23 @@
+// TypeScript configuration used to build the published library.
+//
+// It is passed explicitly to the build tools:
+//   - rollup (rollup-plugin-typescript2, see rollup.config.js) -> dist/esm
+//   - tsc -p ./tsconfig.build.json (`build` script)            -> dist/dts
+//
+// Storybook-only files (stories, Storybook utilities) are excluded so they do
+// not end up in the package.
+//
+// The IDE does not use this file, see tsconfig.json.
+{
+  "extends": "./tsconfigbase.json",
+  "include": ["src"],
+  "exclude": [
+    "node_modules",
+    "src/**/*.spec.ts",
+    "src/**/*.test.ts",
+    "src/**/*.stories.ts",
+    "src/**/fixtures/",
+    "src/utilities/storybook/",
+    "playwright.config.ts"
+  ]
+}
