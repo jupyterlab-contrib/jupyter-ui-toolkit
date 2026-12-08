@@ -80,6 +80,16 @@
   "styleModule": "style/index.js",
   "jupyterlab": {
     "extension": true,
-    "outputDir": "../../jupyter_ui_demo/labextension"
+    "outputDir": "../../jupyter_ui_demo/labextension",
+    "sharedPackages": {
+      "@jupyter/web-components": {
+        "bundled": true,
+        "singleton": true
+      },
+      "@jupyter/react-components": {
+        "bundled": true,
+        "singleton": true
+      }
+    }
   }
 }
