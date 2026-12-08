@@ -1,0 +1,277 @@
+name: JupyterLab UI Tests
+
+# Run the JupyterLab UI tests (Galata) against the toolkit built from the
+# selected branch, to check that a change in the toolkit does not break
+# JupyterLab. Trigger it manually from the Actions tab.
+
+on:
+  workflow_dispatch:
+    inputs:
+      jupyterlab_repository:
+        description: JupyterLab repository to test
+        required: false
+        default: jupyterlab/jupyterlab
+        type: string
+      jupyterlab_ref:
+        description: JupyterLab branch, tag or commit to test
+        required: false
+        default: main
+        type: string
+      test_pattern:
+        description: Playwright test name pattern to match (passed to --grep), empty for all
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/pw-browsers
+
+jobs:
+  pack-toolkit:
+    name: Build and pack the toolkit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout 🛎️
+        uses: actions/checkout@v7
+
+      - name: Setup Node 💾
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: Setup Python 🐍
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.15'
+
+      - name: Install jupyter-builder 📦
+        run: python -m pip install jupyter-builder
+
+      - name: Install Dependencies 📥
+        run: jlpm install
+
+      - name: Build Toolkit 🏗
+        run: jlpm workspaces foreach -tv --include @jupyter/web-components --include @jupyter/react-components run build
+
+      - name: Pack Toolkit 📦
+        # `jlpm pack` replaces the `workspace:` ranges by real versions.
+        run: |
+          set -ex
+          mkdir -p "${GITHUB_WORKSPACE}/toolkit-tarballs"
+          jlpm workspace @jupyter/web-components pack --out "${GITHUB_WORKSPACE}/toolkit-tarballs/web-components.tgz"
+          jlpm workspace @jupyter/react-components pack --out "${GITHUB_WORKSPACE}/toolkit-tarballs/react-components.tgz"
+          ls -l "${GITHUB_WORKSPACE}/toolkit-tarballs"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: toolkit-tarballs
+          path: toolkit-tarballs/*.tgz
+          retention-days: 7
+
+  test:
+    name: JupyterLab UI Tests (${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.shards }})
+    needs: pack-toolkit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      YARN_ENABLE_GLOBAL_CACHE: '1'
+      # The yarn.lock of JupyterLab changes when the toolkit is swapped in.
+      YARN_ENABLE_IMMUTABLE_INSTALLS: 'false'
+    strategy:
+      fail-fast: false
+      # Mirrors the Chromium suites of scripts/ci_ui_matrix.py in JupyterLab.
+      matrix:
+        include:
+          - { project: jupyterlab, shard: 1, shards: 6 }
+          - { project: jupyterlab, shard: 2, shards: 6 }
+          - { project: jupyterlab, shard: 3, shards: 6 }
+          - { project: jupyterlab, shard: 4, shards: 6 }
+          - { project: jupyterlab, shard: 5, shards: 6 }
+          - { project: jupyterlab, shard: 6, shards: 6 }
+          - {
+              project: documentation,
+              shard: 1,
+              shards: 2,
+              optional_dependencies: docs-screenshots
+            }
+          - {
+              project: documentation,
+              shard: 2,
+              shards: 2,
+              optional_dependencies: docs-screenshots
+            }
+    steps:
+      - name: Checkout JupyterLab 🛎️
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ inputs.jupyterlab_repository }}
+          ref: ${{ inputs.jupyterlab_ref }}
+          path: jupyterlab_dev
+          persist-credentials: false
+
+      - name: Checkout demo project
+        if: ${{ matrix.project == 'documentation' }}
+        uses: actions/checkout@v7
+        with:
+          repository: jupyterlab/jupyterlab-demo
+          ref: master
+          path: demo
+          persist-credentials: false
+
+      - name: Download the toolkit 📥
+        uses: actions/download-artifact@v7
+        with:
+          name: toolkit-tarballs
+          path: toolkit-tarballs
+
+      - name: Use the toolkit in JupyterLab 🔗
+        # Yarn resolutions apply to every dependent package of JupyterLab,
+        # including @jupyter/react-components depending on @jupyter/web-components.
+        run: |
+          set -ex
+          node -e '
+            const fs = require("fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            pkg.resolutions = {
+              ...pkg.resolutions,
+              "@jupyter/web-components": "file:../toolkit-tarballs/web-components.tgz",
+              "@jupyter/react-components": "file:../toolkit-tarballs/react-components.tgz"
+            };
+            fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+          '
+          git diff package.json
+        working-directory: jupyterlab_dev
+
+      - name: Base Setup
+        uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+        with:
+          python_package_manager: 'uv pip'
+          python_cache_key_suffix: ${{ matrix.optional_dependencies || '' }}
+
+      - name: Install JupyterLab 📦
+        env:
+          OPTIONAL_DEPENDENCIES: ${{ matrix.optional_dependencies || '' }}
+        run: bash ./scripts/ci_install.sh
+        working-directory: jupyterlab_dev
+
+      - name: Check the toolkit in use 🔍
+        run: |
+          set -ex
+          jlpm why @jupyter/web-components
+          jlpm why @jupyter/react-components
+          grep -A3 '^"@jupyter/web-components@' yarn.lock
+        working-directory: jupyterlab_dev
+
+      - name: Find out Playwright version
+        id: pw-version
+        run: echo "version=$(grep -m1 '^"playwright@npm:' yarn.lock)" >> "${GITHUB_OUTPUT}"
+        working-directory: jupyterlab_dev
+
+      - name: Set up browser cache
+        uses: actions/cache@v6
+        with:
+          path: ${{ github.workspace }}/pw-browsers
+          key: ${{ runner.os }}-chromium-${{ steps.pw-version.outputs.version }}
+
+      - name: Launch JupyterLab 🚀
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: |
+          if [[ "${PROJECT}" == "documentation" ]]; then
+            JUPYTERLAB_GALATA_ROOT_DIR="${GITHUB_WORKSPACE}/demo" PYTHONWARNINGS=ignore \
+              jupyter lab --config jupyter_server_test_config.py --extensions-in-dev-mode --custom-css --skip-dev-build > /tmp/jupyterlab_server.log 2>&1 &
+          else
+            jlpm start --skip-dev-build > /tmp/jupyterlab_server.log 2>&1 &
+          fi
+        working-directory: jupyterlab_dev/galata
+
+      - name: Install browser
+        run: jlpm playwright install chromium --only-shell --with-deps
+        working-directory: jupyterlab_dev/galata
+
+      - name: Build galata
+        run: jlpm build
+        working-directory: jupyterlab_dev/galata
+
+      - name: Wait for JupyterLab
+        run: timeout 360 bash -c 'until curl -f http://localhost:8888/lab > /dev/null 2>&1; do sleep 1; done'
+
+      - name: Run UI Tests 🧪
+        env:
+          TEST_PATTERN: ${{ inputs.test_pattern }}
+          PROJECT: ${{ matrix.project }}
+          SHARD: ${{ matrix.shard }}/${{ matrix.shards }}
+        run: |
+          TEST_ARGS=(--project "${PROJECT}" --shard "${SHARD}")
+          if [[ -n "${TEST_PATTERN}" ]]; then
+            TEST_ARGS+=(--grep "${TEST_PATTERN}")
+          fi
+          jlpm test "${TEST_ARGS[@]}"
+        working-directory: jupyterlab_dev/galata
+
+      - name: Upload test assets
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: jupyterlab-test-assets-${{ matrix.project }}-${{ matrix.shard }}
+          path: |
+            jupyterlab_dev/galata/test-results
+            /tmp/jupyterlab_server.log
+          if-no-files-found: ignore
+
+      - name: Upload test report blob
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: jupyterlab-blob-${{ matrix.project }}-${{ matrix.shard }}
+          path: jupyterlab_dev/galata/blob-report
+          if-no-files-found: ignore
+          retention-days: 1
+
+  merge-reports:
+    name: Merge Test Reports
+    needs: test
+    if: ${{ !cancelled() && needs.test.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout JupyterLab lockfile
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ inputs.jupyterlab_repository }}
+          ref: ${{ inputs.jupyterlab_ref }}
+          sparse-checkout: yarn.lock
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Setup Node 💾
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: Download blob reports
+        uses: actions/download-artifact@v7
+        with:
+          path: blob-reports
+          pattern: jupyterlab-blob-*
+          merge-multiple: true
+
+      - name: Merge Playwright reports
+        run: |
+          set -e
+          PW_VERSION=$(grep -m1 '^"playwright@npm:' yarn.lock | sed -E 's/^"playwright@npm:([^"]+)":/\1/')
+          echo "module.exports = { testDir: '.' };" > merge.config.js
+          npx "playwright@${PW_VERSION}" merge-reports --config merge.config.js --reporter html,github ./blob-reports
+
+      - name: Upload merged report
+        uses: actions/upload-artifact@v7
+        with:
+          name: jupyterlab-ui-tests-report
+          path: playwright-report
