@@ -2,7 +2,7 @@
 // Copyright (c) Microsoft Corporation.
 // Distributed under the terms of the Modified BSD License.
 
-import type { Button as jpButtonType } from '@microsoft/fast-foundation';
+import type { Button as jpButtonType } from './index.js';
 import test, { expect } from '../utilities/storybook/playwright.js';
 
 type jpButton = HTMLElement & jpButtonType;
