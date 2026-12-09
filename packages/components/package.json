@@ -18,6 +18,9 @@
     "type": "git",
     "url": "git+https://github.com/jupyterlab-contrib/jupyter-ui-toolkit.git"
   },
+  "files": [
+    "dist"
+  ],
   "main": "dist/esm/index.js",
   "types": "dist/dts/index.d.ts",
   "sideEffects": false,
@@ -32,14 +35,14 @@
     "clean": "jlpm clean:lib && jlpm clean:test",
     "clean:lib": "rimraf dist",
     "clean:test": "rimraf test-results tests-out/**/*.js tests-out/**/*.js.map tsconfig.playwright.tsbuildinfo",
-    "deploy:docs": "jlpm run build:docs && gh-pages -d storybook-static",
     "doc": "api-extractor run --local",
     "prettier:check": "prettier --config ../../.prettierrc --check \"src/**/*.ts\"",
     "prettier": "tsc-esm-fix --src=\"src\" --ext=\".js\" && prettier --config ../../.prettierrc --write \"src/**/*.ts\"",
     "eslint:check": "eslint . --ext .ts",
     "eslint": "eslint . --ext .ts --fix",
-    "prepublishOnly": "rimraf README.md && cp ../../README.md . && jlpm run build",
-    "test": "jest --verbose --coverage || echo \"FIXME\"",
+    "prepack": "cp ../../LICENSE ../../README.md .",
+    "prepublishOnly": "jlpm run build",
+    "test": "jest --verbose --coverage",
     "test:visual": "playwright test"
   },
   "dependencies": {
@@ -47,7 +50,8 @@
     "@microsoft/fast-element": "^1.12.0",
     "@microsoft/fast-foundation": "^2.49.4",
     "@microsoft/fast-web-utilities": "^5.4.1",
-    "tabbable": "^5.2.0"
+    "tabbable": "^5.2.0",
+    "tslib": "^2.6.0"
   },
   "devDependencies": {
     "@babel/core": "^7.22.5",
@@ -71,9 +75,7 @@
     "custom-element-react-wrappers": "^1.6.0",
     "eslint": "^8.57.0",
     "eslint-config-prettier": "^8.8.0",
-    "eslint-plugin-import": "^2.25.2",
     "eslint-plugin-storybook": "^10.6.9",
-    "gh-pages": "^5.0.0",
     "jest": "^29.5.0",
     "jest-environment-jsdom": "^29.3.0",
     "prettier": "^3.0.0",
@@ -90,7 +92,6 @@
     "storybook": "^10.6.9",
     "ts-jest": "^29.1.0",
     "tsc-esm-fix": "^2.20.21",
-    "tslib": "^2.6.0",
     "typescript": "~5.9.3",
     "vite": "^8.0.0"
   },

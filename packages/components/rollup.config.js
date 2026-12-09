@@ -45,8 +45,7 @@ export default [
       typescript({
         // The default tsconfig.json is the IDE configuration (no emit).
         tsconfig: 'tsconfig.build.json',
-        declaration: false,
-        declarationDir: undefined
+        tsconfigOverride: { compilerOptions: { declaration: false } }
       }),
       transformTaggedTemplate({
         tagsToProcess: ['css'],

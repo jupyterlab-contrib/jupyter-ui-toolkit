@@ -7,7 +7,7 @@ contributing!
 Please take a look at the Contributor documentation and see the Jupyter [Community Guides](https://jupyter.readthedocs.io/en/latest/community/content-community.html).
 
 We have labeled some issues as [good first issue](https://github.com/jupyterlab-contrib/jupyter-ui-toolkit/issues?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22)
-or [help wanted](https://github.com/jupyterlab/jupyterlab/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
+or [help wanted](https://github.com/jupyterlab-contrib/jupyter-ui-toolkit/issues?q=is%3Aopen+is%3Aissue+label%3A%22help+wanted%22)
 that we believe are good examples of small, self-contained changes. We
 encourage those that are new to the code base to implement and/or ask
 questions about these issues.
@@ -35,6 +35,25 @@ cd packages/components
 jlpm start
 ```
 
+### Tests
+
+To run the unit tests, execute in `packages/components`:
+
+```sh
+jlpm test
+```
+
+The visual tests compare screenshots of the stories with [Playwright](https://playwright.dev).
+To run them, execute in `packages/components`:
+
+```sh
+jlpm playwright install
+jlpm test:visual
+```
+
+The reference screenshots are made on Linux by the CI. When the visual tests fail on a
+pull request, the `jupyter-ui-test` artifact of the workflow run contains the updated screenshots.
+
 ### React components
 
 The react components wrapper are initialized using [custom-element-react-wrappers](https://github.com/break-stuff/cem-tools/tree/main/packages/react-wrappers).
@@ -58,7 +77,7 @@ useImperativeHandle(forwardedRef, () => ref.current, [ref.current]);
 To test locally the JupyterLab demo extension, using `conda` package manager:
 
 ```sh
-conda create -n jupyter-toolkit -c conda-forge -y nodejs jupyter-builder jupyterlab=4.0
+conda create -n jupyter-toolkit -c conda-forge -y nodejs jupyter-builder jupyterlab=4
 conda activate jupyter-toolkit
 jlpm install
 jlpm build
@@ -80,8 +99,7 @@ The benefit of using a code formatter like prettier is that it removes the topic
 code style from the conversation when reviewing pull requests, thereby
 speeding up the review process.
 
-You may use the prettier npm script (e.g.
-`jlpm prettier`) to format the entire code base.
+You may use the `format` script (`jlpm format`) to format the entire code base.
 We recommend installing a prettier extension for your code editor and
 configuring it to format your code with a keyboard shortcut or
 automatically on save.

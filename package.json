@@ -44,9 +44,6 @@
         "stylelint-config-standard": "^34.0.0",
         "stylelint-prettier": "^4.0.0"
     },
-    "resolutions": {
-        "file-system-cache": "<2.4.0 || >2.4.0"
-    },
     "packageManager": "yarn@3.5.0",
     "stylelint": {
         "extends": [

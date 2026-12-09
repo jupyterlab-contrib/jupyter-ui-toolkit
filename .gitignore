@@ -15,6 +15,12 @@ jupyter_ui_demo/_version.py
 
 examples/cdn/toolkit.min.js
 
+# Copied from the root when the packages are packed
+packages/components/LICENSE
+packages/components/README.md
+packages/react-components/LICENSE
+packages/react-components/README.md
+
 # Created by https://www.gitignore.io/api/python
 # Edit at https://www.gitignore.io/?templates=python
 

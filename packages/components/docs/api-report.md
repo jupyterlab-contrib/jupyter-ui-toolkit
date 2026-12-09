@@ -1080,6 +1080,27 @@ export const heightNumberAsToken: DesignToken<number>;
 export const horizontalSliderLabelStyles: ElementStyles;
 
 // @public
+export class Icon extends FASTElement {
+    connectedCallback(): void;
+    static defaultIcon(): string;
+    protected getSvg(): string;
+    name: string;
+    // (undocumented)
+    nameChanged(): void;
+    static register(options: IconDefinition): void;
+    static setDefaultIcon(svgStr: string): void;
+}
+
+// @public
+export interface IconDefinition {
+    name: string;
+    svgStr: string;
+}
+
+// @public
+export const iconStyles: ElementStyles;
+
+// @public
 export const imgTemplate: ViewTemplate<Avatar, any>;
 
 // @public (undocumented)
@@ -2089,8 +2110,6 @@ export const textFieldStyles: FoundationElementTemplate<ElementStyles, TextField
 
 // @public
 export class Toolbar extends FoundationToolbar {
-    // (undocumented)
-    connectedCallback(): void;
 }
 
 // @public
@@ -2115,6 +2134,8 @@ export const treeItemStyles: FoundationElementTemplate<ElementStyles, TreeItemOp
 
 // @public
 export class TreeView extends TreeView_2 {
+    // @internal
+    handleClick(e: Event): boolean | void;
 }
 
 // @public
