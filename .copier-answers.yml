@@ -3,7 +3,7 @@ _commit: v4.0.6
 _src_path: https://github.com/jupyterlab/extension-template
 author_email: ''
 author_name: Project Jupyter
-has_binder: true
+has_binder: false
 has_settings: false
 kind: frontend
 labextension_name: 'jupyter-ui-demo'
