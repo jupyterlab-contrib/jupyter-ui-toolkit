@@ -54,7 +54,7 @@ export class BaseProgress extends LitElement {
    * HTML Attribute: min
    */
   @property({ converter: nullableNumberConverter, reflect: true })
-  min: number | null;
+  min: number;
 
   /**
    * The maximum value (100 by default).
@@ -64,7 +64,7 @@ export class BaseProgress extends LitElement {
    * HTML Attribute: max
    */
   @property({ converter: nullableNumberConverter, reflect: true })
-  max: number | null;
+  max: number;
 
   /**
    * Whether the progress is paused or not.
