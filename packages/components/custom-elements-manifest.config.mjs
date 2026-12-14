@@ -38,6 +38,6 @@ export default {
   outdir: 'dist',
   dependencies: true,
   globs: ['src/**/index.ts'],
-  exclude: ['src/index.ts', 'src/styles', 'src/utilities'],
+  exclude: ['src/index.ts', 'src/styles', 'src/styles-lit', 'src/utilities'],
   plugins
 };
