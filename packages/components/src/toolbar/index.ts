@@ -2,12 +2,7 @@
 // Copyright (c) Microsoft Corporation.
 // Distributed under the terms of the Modified BSD License.
 
-import {
-  FASTElement,
-  Observable,
-  attr,
-  observable
-} from '@microsoft/fast-element';
+import { Observable, attr, observable } from '@microsoft/fast-element';
 import {
   ARIAGlobalStatesAndProperties,
   FoundationElement,
@@ -300,11 +295,11 @@ export class FoundationToolbar extends FoundationElement {
    */
   private static reduceFocusableItems(
     elements: HTMLElement[],
-    element: FASTElement & HTMLElement
+    element: HTMLElement
   ): HTMLElement[] {
     const isRoleRadio = element.getAttribute('role') === 'radio';
-    const isFocusableFastElement =
-      element.$fastController?.definition.shadowOptions?.delegatesFocus;
+    // Check whether the element delegates focus to its shadow DOM.
+    const delegatesFocus = element.shadowRoot?.delegatesFocus;
     const hasFocusableShadow = Array.from(
       element.shadowRoot?.querySelectorAll('*') ?? []
     ).some(x => isFocusable(x));
@@ -314,7 +309,7 @@ export class FoundationToolbar extends FoundationElement {
       !element.hasAttribute('hidden') &&
       (isFocusable(element) ||
         isRoleRadio ||
-        isFocusableFastElement ||
+        delegatesFocus ||
         hasFocusableShadow)
     ) {
       elements.push(element);
