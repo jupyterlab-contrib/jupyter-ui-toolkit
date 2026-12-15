@@ -4,7 +4,7 @@
 
 import { LitElement, PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import { nullableNumberConverter } from '../utilities/lit/index.js';
+import { optionalNumberConverter } from '../utilities/lit/index.js';
 
 /**
  * Base class of the progress components.
@@ -25,8 +25,8 @@ export class BaseProgress extends LitElement {
    * @remarks
    * HTML Attribute: value
    */
-  @property({ converter: nullableNumberConverter, reflect: true })
-  value: number | null;
+  @property({ converter: optionalNumberConverter, reflect: true })
+  value?: number;
 
   /**
    * The minimum value (0 by default).
@@ -35,8 +35,8 @@ export class BaseProgress extends LitElement {
    * @remarks
    * HTML Attribute: min
    */
-  @property({ converter: nullableNumberConverter, reflect: true })
-  min: number;
+  @property({ converter: optionalNumberConverter, reflect: true })
+  min?: number;
 
   /**
    * The maximum value (100 by default).
@@ -45,8 +45,8 @@ export class BaseProgress extends LitElement {
    * @remarks
    * HTML Attribute: max
    */
-  @property({ converter: nullableNumberConverter, reflect: true })
-  max: number;
+  @property({ converter: optionalNumberConverter, reflect: true })
+  max?: number;
 
   /**
    * Whether the progress is paused or not.

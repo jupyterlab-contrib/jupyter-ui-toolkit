@@ -12,7 +12,7 @@ import {
   DelegatesAria,
   FormAssociated,
   litRegistry,
-  nullableNumberConverter
+  optionalNumberConverter
 } from '../utilities/lit/index.js';
 
 /**
@@ -122,8 +122,8 @@ class JupyterTextField extends DelegatesAria(FormAssociated(LitElement)) {
    * @remarks
    * HTML Attribute: maxlength
    */
-  @property({ converter: nullableNumberConverter, reflect: true })
-  maxlength?: number | null;
+  @property({ converter: optionalNumberConverter, reflect: true })
+  maxlength?: number;
 
   /**
    * The minimum number of characters a user can enter.
@@ -132,8 +132,8 @@ class JupyterTextField extends DelegatesAria(FormAssociated(LitElement)) {
    * @remarks
    * HTML Attribute: minlength
    */
-  @property({ converter: nullableNumberConverter, reflect: true })
-  minlength?: number | null;
+  @property({ converter: optionalNumberConverter, reflect: true })
+  minlength?: number;
 
   /**
    * A regular expression that the value must match to pass validation.
@@ -152,8 +152,8 @@ class JupyterTextField extends DelegatesAria(FormAssociated(LitElement)) {
    * @remarks
    * HTML Attribute: size
    */
-  @property({ converter: nullableNumberConverter, reflect: true })
-  size?: number | null;
+  @property({ converter: optionalNumberConverter, reflect: true })
+  size?: number;
 
   /**
    * Controls whether or not to enable spell checking for the input field, or if the default spell checking configuration should be used.
@@ -278,13 +278,13 @@ class JupyterTextField extends DelegatesAria(FormAssociated(LitElement)) {
           ?autofocus=${this.autofocus}
           ?disabled=${this.disabled}
           list=${ifDefined(this.list ?? undefined)}
-          maxlength=${ifDefined(this.maxlength ?? undefined)}
-          minlength=${ifDefined(this.minlength ?? undefined)}
+          maxlength=${ifDefined(this.maxlength)}
+          minlength=${ifDefined(this.minlength)}
           pattern=${ifDefined(this.pattern ?? undefined)}
           placeholder=${ifDefined(this.placeholder ?? undefined)}
           ?readonly=${this.readOnly}
           ?required=${this.required}
-          size=${ifDefined(this.size ?? undefined)}
+          size=${ifDefined(this.size)}
           ?spellcheck=${this.spellcheck}
           .value=${live(this.value)}
           type=${this.type}
