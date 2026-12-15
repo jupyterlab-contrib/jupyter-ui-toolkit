@@ -3,7 +3,6 @@
 // Distributed under the terms of the Modified BSD License.
 
 // Lit version of `styles/patterns/button.ts`.
-// The `HypertextStyles` (only used by the anchor) will be ported with the anchor.
 
 import { css } from 'lit';
 import {
@@ -24,6 +23,7 @@ import {
   errorFillHover,
   errorFillRest,
   errorForegroundActive,
+  focusStrokeOuter,
   focusStrokeWidth,
   foregroundOnAccentActive,
   foregroundOnAccentHover,
@@ -329,6 +329,73 @@ export const ErrorButtonStyles = css`
 
     :host([appearance='error'][href]) .control:focus-visible {
       outline-color: HighlightText;
+    }
+  }
+`;
+
+/**
+ * @internal
+ */
+export const HypertextStyles = css`
+  :host([appearance='hypertext']) {
+    font-size: inherit;
+    line-height: inherit;
+    height: auto;
+    min-width: 0;
+    background: transparent;
+  }
+
+  :host([appearance='hypertext']) .control {
+    display: inline;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+    line-height: 1;
+  }
+
+  :host a.control:not(:link) {
+    background-color: transparent;
+    cursor: default;
+  }
+  :host([appearance='hypertext']) .control:link,
+  :host([appearance='hypertext']) .control:visited {
+    background: transparent;
+    color: ${t(accentForegroundRest)};
+    border-bottom: calc(${t(strokeWidth)} * 1px) solid
+      ${t(accentForegroundRest)};
+  }
+
+  :host([appearance='hypertext']:hover),
+  :host([appearance='hypertext']) .control:hover {
+    background: transparent;
+    border-bottom-color: ${t(accentForegroundHover)};
+  }
+
+  :host([appearance='hypertext']:active),
+  :host([appearance='hypertext']) .control:active {
+    background: transparent;
+    border-bottom-color: ${t(accentForegroundActive)};
+  }
+
+  :host([appearance='hypertext']) .control:focus-visible {
+    outline-color: transparent;
+    border-bottom: calc(${t(focusStrokeWidth)} * 1px) solid
+      ${t(focusStrokeOuter)};
+    margin-bottom: calc(calc(${t(strokeWidth)} - ${t(focusStrokeWidth)}) * 1px);
+  }
+
+  @media (forced-colors: active) {
+    :host([appearance='hypertext']:hover) {
+      background-color: ButtonFace;
+      color: ButtonText;
+    }
+    :host([appearance='hypertext'][href]) .control:hover,
+    :host([appearance='hypertext'][href]) .control:active,
+    :host([appearance='hypertext'][href]) .control:focus-visible {
+      color: LinkText;
+      border-bottom-color: LinkText;
+      box-shadow: none;
     }
   }
 `;

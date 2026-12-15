@@ -2,7 +2,7 @@
 // Copyright (c) Microsoft Corporation.
 // Distributed under the terms of the Modified BSD License.
 
-import type { Anchor as jpAnchorType } from '@microsoft/fast-foundation';
+import type { Anchor as jpAnchorType } from './index.js';
 import test, { expect } from '../utilities/storybook/playwright.js';
 
 type jpAnchor = HTMLElement & jpAnchorType;
@@ -35,5 +35,18 @@ test.describe('jpAnchor', () => {
     expect(await page.evaluate(() => document.activeElement?.id)).toEqual(
       await element.getAttribute('id')
     );
+  });
+
+  test('should forward the link attributes', async ({ page }) => {
+    const element = page.locator('jp-anchor');
+    await element.evaluate(node => {
+      node.setAttribute('target', '_blank');
+      node.setAttribute('aria-label', 'Greeting');
+    });
+    const link = element.locator('a');
+    await expect(link).toHaveAttribute('href', '#');
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('aria-label', 'Greeting');
+    await expect(element).toHaveAttribute('appearance', 'neutral');
   });
 });
