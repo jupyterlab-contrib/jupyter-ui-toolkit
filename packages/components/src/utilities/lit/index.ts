@@ -6,11 +6,13 @@
  *
  * - `litRegistry`: same registration API as the FAST components (`jpXxx().register()`).
  * - `cssToken`: consume the FAST design tokens in Lit styles.
+ * - `optionalNumberConverter`: attribute converter for optional numbers.
  * - `FormAssociated`: mixin for the form-associated components.
  * - `DelegatesAria` / `delegateAria`: mixin and directive forwarding the ARIA
  *   attributes of the host to an element of its shadow DOM.
  */
 
+export * from './converters.js';
 export * from './delegates-aria.js';
 export * from './form-associated.js';
 export * from './registry.js';

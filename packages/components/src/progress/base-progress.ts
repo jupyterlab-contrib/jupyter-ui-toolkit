@@ -4,25 +4,7 @@
 
 import { LitElement, PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
-
-/**
- * Converter between a nullable number property and its attribute.
- *
- * Lit version of the FAST `nullableNumberConverter`: a missing attribute or a
- * value that is not a number gives `null`.
- */
-const nullableNumberConverter = {
-  fromAttribute(value: string | null): number | null {
-    if (value === null || value === '') {
-      return null;
-    }
-    const number = Number(value);
-    return Number.isNaN(number) ? null : number;
-  },
-  toAttribute(value: number | null | undefined): string | null {
-    return value === null || value === undefined ? null : `${value}`;
-  }
-};
+import { optionalNumberConverter } from '../utilities/lit/index.js';
 
 /**
  * Base class of the progress components.
@@ -43,8 +25,8 @@ export class BaseProgress extends LitElement {
    * @remarks
    * HTML Attribute: value
    */
-  @property({ converter: nullableNumberConverter, reflect: true })
-  value: number | null;
+  @property({ converter: optionalNumberConverter, reflect: true })
+  value?: number;
 
   /**
    * The minimum value (0 by default).
@@ -53,8 +35,8 @@ export class BaseProgress extends LitElement {
    * @remarks
    * HTML Attribute: min
    */
-  @property({ converter: nullableNumberConverter, reflect: true })
-  min: number;
+  @property({ converter: optionalNumberConverter, reflect: true })
+  min?: number;
 
   /**
    * The maximum value (100 by default).
@@ -63,8 +45,8 @@ export class BaseProgress extends LitElement {
    * @remarks
    * HTML Attribute: max
    */
-  @property({ converter: nullableNumberConverter, reflect: true })
-  max: number;
+  @property({ converter: optionalNumberConverter, reflect: true })
+  max?: number;
 
   /**
    * Whether the progress is paused or not.

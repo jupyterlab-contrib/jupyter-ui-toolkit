@@ -2,25 +2,18 @@
 // Copyright (c) Microsoft Corporation.
 // Distributed under the terms of the Modified BSD License.
 
-import { css, ElementStyles } from '@microsoft/fast-element';
-import {
-  FoundationElementTemplate,
-  TextFieldOptions
-} from '@microsoft/fast-foundation';
-import { BaseFieldStyles } from '../styles/index.js';
+import { css } from 'lit';
+import { BaseFieldStyles } from '../styles-lit/index.js';
 
 /**
  * Styles for Text Field
  * @public
  */
-export const textFieldStyles: FoundationElementTemplate<
-  ElementStyles,
-  TextFieldOptions
-> = (context, definition) => css`
+export const textFieldStyles = css`
   ${BaseFieldStyles}
 
   .start,
-    .end {
+  .end {
     display: flex;
   }
 `;
