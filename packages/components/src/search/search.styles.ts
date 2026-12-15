@@ -2,13 +2,8 @@
 // Copyright (c) Microsoft Corporation.
 // Distributed under the terms of the Modified BSD License.
 
-import { css, ElementStyles } from '@microsoft/fast-element';
-import {
-  DesignToken,
-  focusVisible,
-  FoundationElementTemplate,
-  TextFieldOptions
-} from '@microsoft/fast-foundation';
+import { css } from 'lit';
+import { DesignToken } from '@microsoft/fast-foundation';
 import { Swatch } from '../color/swatch.js';
 import {
   bodyFont,
@@ -23,7 +18,8 @@ import {
   typeRampBaseFontSize,
   typeRampBaseLineHeight
 } from '../design-tokens.js';
-import { BaseFieldStyles, heightNumber } from '../styles/index.js';
+import { BaseFieldStyles, heightNumber } from '../styles-lit/index.js';
+import { cssToken as t } from '../utilities/lit/index.js';
 
 const clearButtonHover = DesignToken.create<Swatch>(
   'clear-button-hover'
@@ -43,10 +39,11 @@ const clearButtonActive = DesignToken.create<Swatch>(
     .active;
 });
 
-export const searchStyles: FoundationElementTemplate<
-  ElementStyles,
-  TextFieldOptions
-> = (context, definition) => css`
+/**
+ * Styles for Search
+ * @public
+ */
+export const searchStyles = css`
   ${BaseFieldStyles}
 
   .control::-webkit-search-cancel-button {
@@ -54,9 +51,9 @@ export const searchStyles: FoundationElementTemplate<
   }
 
   .control:hover,
-    .control:${focusVisible},
-    .control:disabled,
-    .control:active {
+  .control:focus-visible,
+  .control:disabled,
+  .control:active {
     outline: none;
   }
 
@@ -65,32 +62,32 @@ export const searchStyles: FoundationElementTemplate<
     opacity: 0;
     margin: 1px;
     background: transparent;
-    color: ${neutralForegroundRest};
+    color: ${t(neutralForegroundRest)};
     fill: currentcolor;
     border: none;
-    border-radius: calc(${controlCornerRadius} * 1px);
+    border-radius: calc(${t(controlCornerRadius)} * 1px);
     min-width: calc(${heightNumber} * 1px);
-    font-size: ${typeRampBaseFontSize};
-    line-height: ${typeRampBaseLineHeight};
+    font-size: ${t(typeRampBaseFontSize)};
+    line-height: ${t(typeRampBaseLineHeight)};
     outline: none;
-    font-family: ${bodyFont};
-    padding: 0 calc((10 + (${designUnit} * 2 * ${density})) * 1px);
+    font-family: ${t(bodyFont)};
+    padding: 0 calc((10 + (${t(designUnit)} * 2 * ${t(density)})) * 1px);
   }
 
   .clear-button:hover {
-    background: ${neutralFillStealthHover};
+    background: ${t(neutralFillStealthHover)};
   }
 
   .clear-button:active {
-    background: ${neutralFillStealthActive};
+    background: ${t(neutralFillStealthActive)};
   }
 
   :host([appearance='filled']) .clear-button:hover {
-    background: ${clearButtonHover};
+    background: ${t(clearButtonHover)};
   }
 
   :host([appearance='filled']) .clear-button:active {
-    background: ${clearButtonActive};
+    background: ${t(clearButtonActive)};
   }
 
   .input-wrapper {
@@ -130,15 +127,15 @@ export const searchStyles: FoundationElementTemplate<
     opacity: 0;
   }
 
-  :host(:hover:not([disabled], [readOnly])) .clear-button,
-  :host(:active:not([disabled], [readOnly])) .clear-button,
-  :host(:focus-within:not([disabled], [readOnly])) .clear-button {
+  :host(:hover:not([disabled], [readonly])) .clear-button,
+  :host(:active:not([disabled], [readonly])) .clear-button,
+  :host(:focus-within:not([disabled], [readonly])) .clear-button {
     opacity: 1;
   }
 
-  :host(:hover:not([disabled], [readOnly])) .clear-button__hidden,
-  :host(:active:not([disabled], [readOnly])) .clear-button__hidden,
-  :host(:focus-within:not([disabled], [readOnly])) .clear-button__hidden {
+  :host(:hover:not([disabled], [readonly])) .clear-button__hidden,
+  :host(:active:not([disabled], [readonly])) .clear-button__hidden,
+  :host(:focus-within:not([disabled], [readonly])) .clear-button__hidden {
     opacity: 0;
   }
 `;
