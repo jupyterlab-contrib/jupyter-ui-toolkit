@@ -26,3 +26,13 @@ test('Without Indicator', async ({ page }) => {
     'tabs-without-indicator.png'
   );
 });
+
+test('should assign the tab panels to the tabs', async ({ page }) => {
+  await page.goto('/iframe.html?id=components-tabs--default');
+
+  const panels = page.locator('jp-tab-panel');
+  await expect(panels.first()).toHaveAttribute('role', 'tabpanel');
+  await expect(panels.first()).toHaveAttribute('slot', 'tabpanel');
+  await expect(panels.first()).toBeVisible();
+  await expect(panels.nth(1)).toBeHidden();
+});
