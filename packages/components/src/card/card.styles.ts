@@ -2,42 +2,37 @@
 // Copyright (c) Microsoft Corporation.
 // Distributed under the terms of the Modified BSD License.
 
-import { css, ElementStyles } from '@microsoft/fast-element';
-import {
-  display,
-  forcedColorsStylesheetBehavior,
-  FoundationElementTemplate
-} from '@microsoft/fast-foundation';
-import { SystemColors } from '@microsoft/fast-web-utilities';
+import { css } from 'lit';
 import { controlCornerRadius, fillColor } from '../design-tokens.js';
-import { elevation } from '../styles/index.js';
+import { elevation } from '../styles-lit/index.js';
+import { cssToken as t } from '../utilities/lit/index.js';
 
 /**
  * Styles for Card
  * @public
  */
-export const cardStyles: FoundationElementTemplate<ElementStyles> = (
-  context,
-  definition
-) =>
-  css`
-    ${display('block')} :host {
-      --elevation: 4;
-      display: block;
-      contain: content;
-      height: var(--card-height, 100%);
-      width: var(--card-width, 100%);
-      box-sizing: border-box;
-      background: ${fillColor};
-      border-radius: calc(${controlCornerRadius} * 1px);
-      ${elevation}
+export const cardStyles = css`
+  :host([hidden]) {
+    display: none !important;
+  }
+
+  :host {
+    --elevation: 4;
+    display: block;
+    contain: content;
+    height: var(--card-height, 100%);
+    width: var(--card-width, 100%);
+    box-sizing: border-box;
+    background: ${t(fillColor)};
+    border-radius: calc(${t(controlCornerRadius)} * 1px);
+    ${elevation}
+  }
+
+  @media (forced-colors: active) {
+    :host {
+      forced-color-adjust: none;
+      background: Canvas;
+      box-shadow: 0 0 0 1px CanvasText;
     }
-  `.withBehaviors(
-    forcedColorsStylesheetBehavior(css`
-      :host {
-        forced-color-adjust: none;
-        background: ${SystemColors.Canvas};
-        box-shadow: 0 0 0 1px ${SystemColors.CanvasText};
-      }
-    `)
-  );
+  }
+`;
