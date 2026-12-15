@@ -1,8 +1,8 @@
 // Copyright (c) Jupyter Development Team.
 // Copyright (c) Microsoft Corporation.
 // Distributed under the terms of the Modified BSD License.
-import { css, ElementStyles } from '@microsoft/fast-element';
-import { display, FoundationElementTemplate } from '@microsoft/fast-foundation';
+
+import { css } from 'lit';
 import {
   bodyFont,
   controlCornerRadius,
@@ -13,31 +13,34 @@ import {
   typeRampMinus1FontSize,
   typeRampMinus1LineHeight
 } from '../design-tokens.js';
-import { heightNumber } from '../styles/index.js';
+import { heightNumber } from '../styles-lit/index.js';
+import { cssToken as t } from '../utilities/lit/index.js';
 
 /**
  * Styles for Badge
  * @public
  */
-export const badgeStyles: FoundationElementTemplate<ElementStyles> = (
-  context,
-  definition
-) => css`
-  ${display('inline-block')} :host {
+export const badgeStyles = css`
+  :host([hidden]) {
+    display: none !important;
+  }
+
+  :host {
+    display: inline-block;
     box-sizing: border-box;
-    font-family: ${bodyFont};
-    font-size: ${typeRampMinus1FontSize};
-    line-height: ${typeRampMinus1LineHeight};
+    font-family: ${t(bodyFont)};
+    font-size: ${t(typeRampMinus1FontSize)};
+    line-height: ${t(typeRampMinus1LineHeight)};
   }
 
   .control {
-    border-radius: calc(${controlCornerRadius} * 1px);
-    padding: calc(((${designUnit} * 0.5) - ${strokeWidth}) * 1px)
-      calc((${designUnit} - ${strokeWidth}) * 1px);
-    color: ${neutralForegroundRest};
+    border-radius: calc(${t(controlCornerRadius)} * 1px);
+    padding: calc(((${t(designUnit)} * 0.5) - ${t(strokeWidth)}) * 1px)
+      calc((${t(designUnit)} - ${t(strokeWidth)}) * 1px);
+    color: ${t(neutralForegroundRest)};
     font-weight: 600;
-    border: calc(${strokeWidth} * 1px) solid transparent;
-    background-color: ${neutralFillRest};
+    border: calc(${t(strokeWidth)} * 1px) solid transparent;
+    background-color: ${t(neutralFillRest)};
   }
 
   .control[style] {
@@ -46,9 +49,9 @@ export const badgeStyles: FoundationElementTemplate<ElementStyles> = (
 
   :host([circular]) .control {
     border-radius: 100px;
-    padding: 0 calc(${designUnit} * 1px);
-    height: calc((${heightNumber} - (${designUnit} * 3)) * 1px);
-    min-width: calc((${heightNumber} - (${designUnit} * 3)) * 1px);
+    padding: 0 calc(${t(designUnit)} * 1px);
+    height: calc((${heightNumber} - (${t(designUnit)} * 3)) * 1px);
+    min-width: calc((${heightNumber} - (${t(designUnit)} * 3)) * 1px);
     display: flex;
     align-items: center;
     justify-content: center;
