@@ -2,24 +2,34 @@
 // Copyright (c) Microsoft Corporation.
 // Distributed under the terms of the Modified BSD License.
 
-import {
-  composedParent,
-  Card,
-  cardTemplate as template
-} from '@microsoft/fast-foundation';
+import { html, LitElement } from 'lit';
+import { composedParent, DesignToken } from '@microsoft/fast-foundation';
 import { Swatch } from '../color/swatch.js';
 import { fillColor, neutralFillLayerRecipe } from '../design-tokens.js';
 import { cardStyles as styles } from './card.styles.js';
+import { litRegistry } from '../utilities/lit/index.js';
 
 /**
  * Card class
  *
+ * The fill color of the card is computed from the fill color of its parent,
+ * using the neutral fill layer recipe.
+ *
+ * @slot - The default slot for the card content
+ *
  * @public
  * @tagname jp-card
  */
-class JupyterCard extends Card {
-  connectedCallback() {
+class JupyterCard extends LitElement {
+  static styles = styles;
+
+  connectedCallback(): void {
     super.connectedCallback();
+
+    // The design token system manages the connection of the FAST elements
+    // only; it must be notified for other elements. This does nothing on the
+    // first connection, as no token value is set yet for the card.
+    DesignToken.notifyConnection(this);
 
     const parent = composedParent(this);
 
@@ -33,24 +43,24 @@ class JupyterCard extends Card {
       );
     }
   }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    DesignToken.notifyDisconnection(this);
+  }
+
+  protected render(): unknown {
+    return html`<slot></slot>`;
+  }
 }
 
 /**
- * A function that returns a {@link @microsoft/fast-foundation#Card} registration for configuring the component with a DesignSystem.
- * Implements {@link @microsoft/fast-foundation#cardTemplate}
- *
+ * A function that returns a {@link Card} registration for configuring the component with a DesignSystem.
  *
  * @public
  * @remarks
  * Generates HTML Element: `<jp-card>`
  */
-export const jpCard = JupyterCard.compose({
-  baseName: 'card',
-  baseClass: Card,
-  template,
-  styles
-});
+export const jpCard = litRegistry('card', JupyterCard);
 
-export { JupyterCard as Card };
-
-export { styles as cardStyles };
+export { JupyterCard as Card, styles as cardStyles };

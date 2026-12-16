@@ -8,10 +8,13 @@
  * - `cssToken`: consume the FAST design tokens in Lit styles.
  * - `optionalNumberConverter`: attribute converter for optional numbers.
  * - `FormAssociated`: mixin for the form-associated components.
+ * - `CheckableFormAssociated`: mixin for the form-associated components with a
+ *   checked state.
  * - `DelegatesAria` / `delegateAria`: mixin and directive forwarding the ARIA
  *   attributes of the host to an element of its shadow DOM.
  */
 
+export * from './checkable-form-associated.js';
 export * from './converters.js';
 export * from './delegates-aria.js';
 export * from './form-associated.js';

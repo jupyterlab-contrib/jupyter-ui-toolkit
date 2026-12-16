@@ -26,3 +26,16 @@ test('With Image', async ({ page }) => {
     'avatar-with-image.png'
   );
 });
+
+test('should render an image from the src attribute', async ({ page }) => {
+  await page.goto('/iframe.html?id=components-avatar--default');
+
+  await page.evaluate(() => {
+    document.body.innerHTML =
+      '<jp-avatar src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Avatar"></jp-avatar>';
+  });
+
+  const image = page.locator('jp-avatar img.media');
+  await expect(image).toHaveAttribute('alt', 'Avatar');
+  await expect(page.locator('jp-avatar')).toHaveAttribute('shape', 'circle');
+});

@@ -2,11 +2,6 @@
 // Copyright (c) Microsoft Corporation.
 // Distributed under the terms of the Modified BSD License.
 
-import { css, ElementStyles } from '@microsoft/fast-element';
-import {
-  AnchorOptions,
-  FoundationElementTemplate
-} from '@microsoft/fast-foundation';
 import {
   AccentButtonStyles,
   BaseButtonStyles,
@@ -14,23 +9,20 @@ import {
   LightweightButtonStyles,
   OutlineButtonStyles,
   StealthButtonStyles
-} from '../styles/index.js';
-import { appearanceBehavior } from '../utilities/behaviors.js';
+} from '../styles-lit/index.js';
 
 /**
  * Styles for Anchor
+ *
+ * The order of the stylesheets follows the FAST implementation.
+ *
  * @public
  */
-export const anchorStyles: FoundationElementTemplate<
-  ElementStyles,
-  AnchorOptions
-> = (context, definition) =>
-  css`
-    ${BaseButtonStyles}
-  `.withBehaviors(
-    appearanceBehavior('accent', AccentButtonStyles),
-    appearanceBehavior('hypertext', HypertextStyles),
-    appearanceBehavior('lightweight', LightweightButtonStyles),
-    appearanceBehavior('outline', OutlineButtonStyles),
-    appearanceBehavior('stealth', StealthButtonStyles)
-  );
+export const anchorStyles = [
+  BaseButtonStyles,
+  AccentButtonStyles,
+  HypertextStyles,
+  LightweightButtonStyles,
+  OutlineButtonStyles,
+  StealthButtonStyles
+];

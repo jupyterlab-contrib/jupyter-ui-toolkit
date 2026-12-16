@@ -18,3 +18,11 @@ test('Vertical', async ({ page }) => {
     'divider-vertical.png'
   );
 });
+
+test('should set the separator role and orientation', async ({ page }) => {
+  await page.goto('/iframe.html?id=components-divider--vertical');
+
+  const element = page.locator('jp-divider');
+  await expect(element).toHaveAttribute('role', 'separator');
+  await expect(element).toHaveAttribute('aria-orientation', 'vertical');
+});

@@ -2,101 +2,147 @@
 // Copyright (c) Microsoft Corporation.
 // Distributed under the terms of the Modified BSD License.
 
-import {
-  Checkbox,
-  CheckboxOptions,
-  FoundationElementTemplate
-} from '@microsoft/fast-foundation';
+import { html, LitElement, PropertyValues } from 'lit';
+import { property, state } from 'lit/decorators.js';
 import { checkboxStyles as styles } from './checkbox.styles.js';
-import { ViewTemplate, html, slotted } from '@microsoft/fast-element';
-
-/**
- * The template for the {@link @microsoft/fast-foundation#(Checkbox:class)} component.
- * @public
- */
-export const checkboxTemplate: FoundationElementTemplate<
-  ViewTemplate<JupyterCheckbox>,
-  CheckboxOptions
-> = (context, definition) => html`
-  <template
-    role="checkbox"
-    aria-checked="${x => x.checked}"
-    aria-required="${x => x.required}"
-    aria-disabled="${x => x.disabled}"
-    aria-readonly="${x => x.readOnly}"
-    tabindex="${x => (x.disabled ? null : 0)}"
-    @keypress="${(x, c) => x.keypressHandler(c.event as KeyboardEvent)}"
-    @click="${(x, c) => x.clickHandler(c.event as MouseEvent)}"
-  >
-    <div part="control" class="control">
-      <slot name="checked-indicator">
-        ${definition.checkedIndicator || ''}
-      </slot>
-      <slot name="indeterminate-indicator">
-        ${definition.indeterminateIndicator || ''}
-      </slot>
-    </div>
-    <label
-      part="label"
-      class="${x =>
-        x.defaultSlottedNodes && x.defaultSlottedNodes.length
-          ? 'label'
-          : 'label label__hidden'}"
-    >
-      <slot ${slotted('defaultSlottedNodes')}></slot>
-    </label>
-  </template>
-`;
+import {
+  CheckableFormAssociated,
+  litRegistry
+} from '../utilities/lit/index.js';
 
 /**
  * Checkbox class
  *
+ * Implements the {@link https://www.w3.org/TR/wai-aria-1.1/#checkbox | ARIA checkbox }.
+ *
+ * @slot checked-indicator - The checked indicator
+ * @slot indeterminate-indicator - The indeterminate indicator
+ * @slot - The default slot for the label
+ * @csspart control - The element representing the visual checkbox control
+ * @csspart checked-indicator - The default checked indicator
+ * @csspart indeterminate-indicator - The default indeterminate indicator
+ * @csspart label - The label
+ * @fires change - Emits a custom change event when the checked state changes
+ *
  * @public
  * @tagname jp-checkbox
  */
-class JupyterCheckbox extends Checkbox {
-  indeterminateChanged(prev: boolean, next: boolean): void {
-    if (this.indeterminate) {
-      this.classList.add('indeterminate');
+class JupyterCheckbox extends CheckableFormAssociated(LitElement) {
+  static styles = styles;
+
+  /**
+   * The indeterminate state of the control; it is reset when the checked
+   * state is changed by the user. The `indeterminate` class is set on the
+   * element when true.
+   *
+   * @public
+   */
+  @property({ attribute: false })
+  indeterminate = false;
+
+  /**
+   * The nodes assigned to the default slot.
+   *
+   * @public
+   */
+  @state()
+  defaultSlottedNodes: Node[] = [];
+
+  constructor() {
+    super();
+    this.addEventListener('keypress', this._handleKeypress);
+    this.addEventListener('click', this._handleClick);
+  }
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    this.setAttribute('role', 'checkbox');
+  }
+
+  protected render(): unknown {
+    return html`<div part="control" class="control">
+        <slot name="checked-indicator">
+          <svg
+            part="checked-indicator"
+            class="checked-indicator"
+            viewBox="0 0 20 20"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+              d="M8.143 12.6697L15.235 4.5L16.8 5.90363L8.23812 15.7667L3.80005 11.2556L5.27591 9.7555L8.143 12.6697Z"
+            />
+          </svg>
+        </slot>
+        <slot name="indeterminate-indicator">
+          <div
+            part="indeterminate-indicator"
+            class="indeterminate-indicator"
+          ></div>
+        </slot>
+      </div>
+      <label
+        part="label"
+        class=${this.defaultSlottedNodes.length
+          ? 'label'
+          : 'label label__hidden'}
+        ><slot @slotchange=${this._handleDefaultSlotChange}></slot
+      ></label>`;
+  }
+
+  protected updated(changedProperties: PropertyValues<this>): void {
+    super.updated(changedProperties);
+    this.setAttribute('aria-checked', `${this.checked}`);
+    this.setAttribute('aria-required', `${this.required}`);
+    this.setAttribute('aria-disabled', `${this.disabled}`);
+    this.setAttribute('aria-readonly', `${this.readOnly}`);
+    if (this.disabled) {
+      this.removeAttribute('tabindex');
     } else {
-      this.classList.remove('indeterminate');
+      this.setAttribute('tabindex', '0');
     }
+    if (changedProperties.has('indeterminate')) {
+      this.classList.toggle('indeterminate', this.indeterminate);
+    }
+  }
+
+  private _handleDefaultSlotChange(event: Event): void {
+    this.defaultSlottedNodes = (
+      event.target as HTMLSlotElement
+    ).assignedNodes();
+  }
+
+  private _handleKeypress = (event: KeyboardEvent): void => {
+    if (this.readOnly) {
+      return;
+    }
+    switch (event.key) {
+      case ' ':
+        this._toggle();
+        break;
+    }
+  };
+
+  private _handleClick = (): void => {
+    if (!this.disabled && !this.readOnly) {
+      this._toggle();
+    }
+  };
+
+  private _toggle(): void {
+    this.indeterminate = false;
+    this.checked = !this.checked;
   }
 }
 
 /**
- * A function that returns a {@link @microsoft/fast-foundation#Checkbox} registration for configuring the component with a DesignSystem.
- * Implements {@link @microsoft/fast-foundation#checkboxTemplate}
- *
+ * A function that returns a {@link Checkbox} registration for configuring the component with a DesignSystem.
  *
  * @public
  * @remarks
  * Generates HTML Element: `<jp-checkbox>`
  */
-export const jpCheckbox = JupyterCheckbox.compose<CheckboxOptions>({
-  baseName: 'checkbox',
-  baseClass: Checkbox,
-  template: checkboxTemplate,
-  styles,
-  checkedIndicator: /* html */ `
-        <svg
-            part="checked-indicator"
-            class="checked-indicator"
-            viewBox="0 0 20 20"
-            xmlns="http://www.w3.org/2000/svg"
-        >
-            <path
-                fill-rule="evenodd"
-                clip-rule="evenodd"
-                d="M8.143 12.6697L15.235 4.5L16.8 5.90363L8.23812 15.7667L3.80005 11.2556L5.27591 9.7555L8.143 12.6697Z"
-            />
-        </svg>
-    `,
-  indeterminateIndicator: /* html */ `
-        <div part="indeterminate-indicator" class="indeterminate-indicator"></div>
-    `
-});
+export const jpCheckbox = litRegistry('checkbox', JupyterCheckbox);
 
-export { JupyterCheckbox as Checkbox };
-
-export { styles as checkboxStyles };
+export { JupyterCheckbox as Checkbox, styles as checkboxStyles };
