@@ -2,42 +2,74 @@
 // Copyright (c) Microsoft Corporation.
 // Distributed under the terms of the Modified BSD License.
 
-import {
-  BreadcrumbItem,
-  BreadcrumbItemOptions,
-  breadcrumbItemTemplate as template
-} from '@microsoft/fast-foundation';
+import { html, nothing } from 'lit';
+import { property } from 'lit/decorators.js';
+import { BaseAnchor } from '../anchor/base-anchor.js';
 import { breadcrumbItemStyles as styles } from './breadcrumb-item.styles.js';
+import { litRegistry } from '../utilities/lit/index.js';
 
 /**
  * Breadcrumb item class
  *
+ * When `href` is set, the content is rendered in a link (as the anchor);
+ * otherwise it is rendered as is.
+ *
+ * @slot start - Content which can be provided before the item content
+ * @slot end - Content which can be provided after the item content
+ * @slot separator - Custom separator, `/` by default
+ * @slot - The default slot for the item content
+ * @csspart listitem - The wrapping container for the item
+ * @csspart control - The link element (only if `href` is set)
+ * @csspart content - The element wrapping the item content (only if `href` is set)
+ * @csspart start - The element wrapping the start content
+ * @csspart end - The element wrapping the end content
+ * @csspart separator - The element wrapping the separator
+ *
  * @public
  * @tagname jp-breadcrumb-item
  */
-class JupyterBreadcrumbItem extends BreadcrumbItem {}
+class JupyterBreadcrumbItem extends BaseAnchor {
+  static styles = styles;
+
+  /**
+   * Whether the separator is displayed.
+   *
+   * It is set by the parent breadcrumb (hidden for the last item).
+   *
+   * @internal
+   */
+  @property({ attribute: false })
+  separator = true;
+
+  protected render(): unknown {
+    return html`<div role="listitem" class="listitem" part="listitem">
+      ${this.href
+        ? this.renderAnchor()
+        : html`${this.renderStart()}<slot></slot>${this.renderEnd()}`}
+      ${this.separator
+        ? html`<span class="separator" part="separator" aria-hidden="true"
+            ><slot name="separator">/</slot></span
+          >`
+        : nothing}
+    </div>`;
+  }
+}
 
 /**
- * A function that returns a {@link @microsoft/fast-foundation#BreadcrumbItem} registration for configuring the component with a DesignSystem.
- * Implements {@link @microsoft/fast-foundation#breadcrumbItemTemplate}
- *
+ * A function that returns a {@link BreadcrumbItem} registration for configuring the component with a DesignSystem.
  *
  * @public
  * @remarks
  * Generates HTML Element: `<jp-breadcrumb-item>`
+ *
+ * {@link https://developer.mozilla.org/en-US/docs/Web/API/ShadowRoot/delegatesFocus | delegatesFocus}
  */
-export const jpBreadcrumbItem =
-  JupyterBreadcrumbItem.compose<BreadcrumbItemOptions>({
-    baseName: 'breadcrumb-item',
-    baseClass: BreadcrumbItem,
-    template,
-    styles,
-    separator: '/',
-    shadowOptions: {
-      delegatesFocus: true
-    }
-  });
+export const jpBreadcrumbItem = litRegistry(
+  'breadcrumb-item',
+  JupyterBreadcrumbItem
+);
 
-export { JupyterBreadcrumbItem as BreadcrumbItem };
-
-export { styles as breadcrumbItemStyles };
+export {
+  JupyterBreadcrumbItem as BreadcrumbItem,
+  styles as breadcrumbItemStyles
+};

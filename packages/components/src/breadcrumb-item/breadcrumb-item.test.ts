@@ -36,3 +36,14 @@ test('With End Icon', async ({ page }) => {
     'breadcrumb-item-with-end-icon.png'
   );
 });
+
+test('should render a link only if href is set', async ({ page }) => {
+  await page.goto('/iframe.html?id=components-breadcrumb-item--default');
+
+  const item = page.locator('jp-breadcrumb-item');
+  await expect(item.locator('a')).toHaveAttribute('href', '#');
+
+  await item.evaluate(node => node.removeAttribute('href'));
+  await expect(item.locator('a')).toHaveCount(0);
+  await expect(item).toContainText('Breadcrumb item');
+});

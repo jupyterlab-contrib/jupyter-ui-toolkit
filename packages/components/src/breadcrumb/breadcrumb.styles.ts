@@ -2,27 +2,29 @@
 // Copyright (c) Microsoft Corporation.
 // Distributed under the terms of the Modified BSD License.
 
-import { css, ElementStyles } from '@microsoft/fast-element';
-import { display, FoundationElementTemplate } from '@microsoft/fast-foundation';
+import { css } from 'lit';
 import {
   bodyFont,
   typeRampBaseFontSize,
   typeRampBaseLineHeight
 } from '../design-tokens.js';
+import { cssToken as t } from '../utilities/lit/index.js';
 
 /**
  * Styles for Breadcrumb
  * @public
  */
-export const breadcrumbStyles: FoundationElementTemplate<ElementStyles> = (
-  context,
-  definition
-) => css`
-  ${display('inline-block')} :host {
+export const breadcrumbStyles = css`
+  :host([hidden]) {
+    display: none !important;
+  }
+
+  :host {
+    display: inline-block;
     box-sizing: border-box;
-    font-family: ${bodyFont};
-    font-size: ${typeRampBaseFontSize};
-    line-height: ${typeRampBaseLineHeight};
+    font-family: ${t(bodyFont)};
+    font-size: ${t(typeRampBaseFontSize)};
+    line-height: ${t(typeRampBaseLineHeight)};
   }
 
   .list {

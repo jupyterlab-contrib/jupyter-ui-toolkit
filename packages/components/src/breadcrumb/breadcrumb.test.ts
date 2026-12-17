@@ -36,3 +36,26 @@ test('With End Icon', async ({ page }) => {
     'breadcrumb-with-end-icon.png'
   );
 });
+
+test('should hide the last separator and mark the last item as current', async ({
+  page
+}) => {
+  await page.goto('/iframe.html?id=components-breadcrumb--default');
+
+  const breadcrumb = page.locator('jp-breadcrumb');
+  await expect(breadcrumb).toHaveAttribute('role', 'navigation');
+
+  const items = page.locator('jp-breadcrumb-item');
+  await expect(items).toHaveCount(3);
+  await expect(items.first().locator('.separator')).toHaveCount(1);
+  await expect(items.last().locator('.separator')).toHaveCount(0);
+
+  await expect(items.first().locator('a')).not.toHaveAttribute(
+    'aria-current',
+    'page'
+  );
+  await expect(items.last().locator('a')).toHaveAttribute(
+    'aria-current',
+    'page'
+  );
+});
