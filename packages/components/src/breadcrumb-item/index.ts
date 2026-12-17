@@ -41,6 +41,21 @@ class JupyterBreadcrumbItem extends BaseAnchor {
   @property({ attribute: false })
   separator = true;
 
+  /**
+   * See {@link https://www.w3.org/TR/wai-aria-1.1/#aria-current} for more information.
+   *
+   * Contrary to the other ARIA properties, it is not reflected on the host: it
+   * is set by the parent breadcrumb on the last item, and an `aria-current` on
+   * the host would expose it in the accessibility tree, between the list and
+   * its list item. It is only forwarded to the inner link.
+   *
+   * @public
+   * @remarks
+   * HTML Attribute: aria-current
+   */
+  @property({ attribute: 'aria-current' })
+  ariaCurrent: string | null;
+
   protected render(): unknown {
     return html`<div role="listitem" class="listitem" part="listitem">
       ${this.href

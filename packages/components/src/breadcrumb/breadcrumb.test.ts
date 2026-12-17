@@ -58,4 +58,7 @@ test('should hide the last separator and mark the last item as current', async (
     'aria-current',
     'page'
   );
+  // The host is not exposed in the accessibility tree between the list and
+  // its list item.
+  await expect(items.last()).not.toHaveAttribute('aria-current');
 });

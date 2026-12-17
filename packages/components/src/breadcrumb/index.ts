@@ -60,21 +60,19 @@ class JupyterBreadcrumb extends LitElement {
    * Set `aria-current` on the link of the last item.
    *
    * If the item contains a link in its light DOM, the attribute is set on it.
-   * Otherwise, it is set on a breadcrumb item with an `href`, which forwards it
-   * to its inner link.
+   * Otherwise, on a breadcrumb item with an `href`, the property is set: it is
+   * forwarded to the inner link without being reflected on the item.
    */
   private _setAriaCurrent(item: HTMLElement, isLastNode: boolean): void {
-    const target =
-      item.querySelector('a[href]') ??
-      (item instanceof BreadcrumbItem && item.hasAttribute('href')
-        ? item
-        : null);
-    if (target) {
+    const link = item.querySelector('a[href]');
+    if (link) {
       if (isLastNode) {
-        target.setAttribute('aria-current', 'page');
+        link.setAttribute('aria-current', 'page');
       } else {
-        target.removeAttribute('aria-current');
+        link.removeAttribute('aria-current');
       }
+    } else if (item instanceof BreadcrumbItem && item.hasAttribute('href')) {
+      item.ariaCurrent = isLastNode ? 'page' : null;
     }
   }
 }
