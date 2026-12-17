@@ -50,7 +50,7 @@ class JupyterBreadcrumb extends LitElement {
     this.slottedBreadcrumbItems.forEach(item => {
       const itemIsLastNode = item === lastNode;
       if (item instanceof BreadcrumbItem) {
-        item.separator = !itemIsLastNode;
+        item.showSeparator = !itemIsLastNode;
       }
       this._setAriaCurrent(item, itemIsLastNode);
     });

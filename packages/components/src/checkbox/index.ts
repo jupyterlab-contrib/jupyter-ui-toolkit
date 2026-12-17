@@ -7,8 +7,30 @@ import { property, state } from 'lit/decorators.js';
 import { checkboxStyles as styles } from './checkbox.styles.js';
 import {
   CheckableFormAssociated,
+  DefinitionContent,
+  getDefinitionOptions,
   litRegistry
 } from '../utilities/lit/index.js';
+
+/**
+ * Checkbox definition options
+ *
+ * The indicators replace the default ones; to keep the default styling
+ * (e.g. the indicator displayed only in its state), set the
+ * `checked-indicator` and `indeterminate-indicator` classes on them.
+ *
+ * @public
+ */
+export interface CheckboxOptions {
+  /**
+   * The checked indicator
+   */
+  checkedIndicator: DefinitionContent;
+  /**
+   * The indeterminate indicator
+   */
+  indeterminateIndicator: DefinitionContent;
+}
 
 /**
  * Checkbox class
@@ -29,6 +51,30 @@ import {
  */
 class JupyterCheckbox extends CheckableFormAssociated(LitElement) {
   static styles = styles;
+
+  /**
+   * The default definition options.
+   *
+   * @internal
+   */
+  static definitionOptions: CheckboxOptions = {
+    checkedIndicator: html`<svg
+      part="checked-indicator"
+      class="checked-indicator"
+      viewBox="0 0 20 20"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        fill-rule="evenodd"
+        clip-rule="evenodd"
+        d="M8.143 12.6697L15.235 4.5L16.8 5.90363L8.23812 15.7667L3.80005 11.2556L5.27591 9.7555L8.143 12.6697Z"
+      />
+    </svg>`,
+    indeterminateIndicator: html`<div
+      part="indeterminate-indicator"
+      class="indeterminate-indicator"
+    ></div>`
+  };
 
   /**
    * The indeterminate state of the control; it is reset when the checked
@@ -60,27 +106,11 @@ class JupyterCheckbox extends CheckableFormAssociated(LitElement) {
   }
 
   protected render(): unknown {
+    const { checkedIndicator, indeterminateIndicator } =
+      getDefinitionOptions<CheckboxOptions>(this);
     return html`<div part="control" class="control">
-        <slot name="checked-indicator">
-          <svg
-            part="checked-indicator"
-            class="checked-indicator"
-            viewBox="0 0 20 20"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              fill-rule="evenodd"
-              clip-rule="evenodd"
-              d="M8.143 12.6697L15.235 4.5L16.8 5.90363L8.23812 15.7667L3.80005 11.2556L5.27591 9.7555L8.143 12.6697Z"
-            />
-          </svg>
-        </slot>
-        <slot name="indeterminate-indicator">
-          <div
-            part="indeterminate-indicator"
-            class="indeterminate-indicator"
-          ></div>
-        </slot>
+        <slot name="checked-indicator">${checkedIndicator}</slot>
+        <slot name="indeterminate-indicator">${indeterminateIndicator}</slot>
       </div>
       <label
         part="label"
@@ -139,10 +169,21 @@ class JupyterCheckbox extends CheckableFormAssociated(LitElement) {
 /**
  * A function that returns a {@link Checkbox} registration for configuring the component with a DesignSystem.
  *
+ * The indicators can be customized with the {@link CheckboxOptions}, e.g.
+ *
+ * ```ts
+ * jpCheckbox({
+ *   checkedIndicator: html`<span class="checked-indicator">✓</span>`
+ * });
+ * ```
+ *
  * @public
  * @remarks
  * Generates HTML Element: `<jp-checkbox>`
  */
-export const jpCheckbox = litRegistry('checkbox', JupyterCheckbox);
+export const jpCheckbox = litRegistry<CheckboxOptions>(
+  'checkbox',
+  JupyterCheckbox
+);
 
 export { JupyterCheckbox as Checkbox, styles as checkboxStyles };

@@ -2,6 +2,7 @@
 // Distributed under the terms of the Modified BSD License.
 import type { StoryFn, Meta, StoryObj } from '@storybook/html-vite';
 import { getFaIcon } from '../utilities/storybook/index.js';
+import { jpBreadcrumbItem } from './index.js';
 
 export default {
   title: 'Components/Breadcrumb Item',
@@ -50,4 +51,28 @@ export const WithEndIcon: StoryObj = { render: Template.bind({}) };
 WithEndIcon.args = {
   ...Default.args,
   endIcon: true
+};
+
+/**
+ * The separator can be customized when registering the element, here with
+ * the `custom` prefix:
+ *
+ * ```ts
+ * provideJupyterDesignSystem()
+ *   .withPrefix('custom')
+ *   .register(jpBreadcrumbItem({ separator: '>' }));
+ * ```
+ */
+export const WithCustomSeparator: StoryObj = {
+  render: (args): string => {
+    jpBreadcrumbItem({ separator: '>' }).register(undefined, {
+      elementPrefix: 'custom'
+    });
+    return `<custom-breadcrumb-item ${args.href ? 'href="#"' : ''}>
+      Breadcrumb item
+    </custom-breadcrumb-item>`;
+  }
+};
+WithCustomSeparator.args = {
+  ...Default.args
 };
