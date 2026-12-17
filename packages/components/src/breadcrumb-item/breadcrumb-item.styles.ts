@@ -2,15 +2,7 @@
 // Copyright (c) Microsoft Corporation.
 // Distributed under the terms of the Modified BSD License.
 
-import { css, ElementStyles } from '@microsoft/fast-element';
-import {
-  BreadcrumbItemOptions,
-  display,
-  focusVisible,
-  forcedColorsStylesheetBehavior,
-  FoundationElementTemplate
-} from '@microsoft/fast-foundation';
-import { SystemColors } from '@microsoft/fast-web-utilities';
+import { css } from 'lit';
 import {
   accentForegroundActive,
   accentForegroundFocus,
@@ -23,125 +15,128 @@ import {
   typeRampBaseFontSize,
   typeRampBaseLineHeight
 } from '../design-tokens.js';
-import { heightNumber } from '../styles/index.js';
+import { heightNumber } from '../styles-lit/index.js';
+import { cssToken as t } from '../utilities/lit/index.js';
 
 /**
  * Styles for Breadcrumb item
  * @public
  */
-export const breadcrumbItemStyles: FoundationElementTemplate<
-  ElementStyles,
-  BreadcrumbItemOptions
-> = (context, definition) =>
-  css`
-    ${display('inline-flex')} :host {
-        background: transparent;
-        box-sizing: border-box;
-        font-family: ${bodyFont};
-        font-size: ${typeRampBaseFontSize};
-        fill: currentColor;
-        line-height: ${typeRampBaseLineHeight};
-        min-width: calc(${heightNumber} * 1px);
-        outline: none;
-        color: ${neutralForegroundRest}
-    }
+export const breadcrumbItemStyles = css`
+  :host([hidden]) {
+    display: none !important;
+  }
 
-    .listitem {
-        display: flex;
-        align-items: center;
-        width: max-content;
-    }
+  :host {
+    display: inline-flex;
+    background: transparent;
+    box-sizing: border-box;
+    font-family: ${t(bodyFont)};
+    font-size: ${t(typeRampBaseFontSize)};
+    fill: currentColor;
+    line-height: ${t(typeRampBaseLineHeight)};
+    min-width: calc(${heightNumber} * 1px);
+    outline: none;
+    color: ${t(neutralForegroundRest)};
+  }
 
-    .separator {
-        margin: 0 6px;
-        display: flex;
-    }
+  .listitem {
+    display: flex;
+    align-items: center;
+    width: max-content;
+  }
 
-    .control {
-        align-items: center;
-        box-sizing: border-box;
-        color: ${accentForegroundRest};
-        cursor: pointer;
-        display: flex;
-        fill: inherit;
-        outline: none;
-        text-decoration: none;
-        white-space: nowrap;
-    }
+  .separator {
+    margin: 0 6px;
+    display: flex;
+  }
 
-    .control:hover {
-        color: ${accentForegroundHover};
-    }
+  .control {
+    align-items: center;
+    box-sizing: border-box;
+    color: ${t(accentForegroundRest)};
+    cursor: pointer;
+    display: flex;
+    fill: inherit;
+    outline: none;
+    text-decoration: none;
+    white-space: nowrap;
+  }
 
-    .control:active {
-        color: ${accentForegroundActive};
-    }
+  .control:hover {
+    color: ${t(accentForegroundHover)};
+  }
 
-    .control .content {
-        position: relative;
-    }
+  .control:active {
+    color: ${t(accentForegroundActive)};
+  }
 
-    .control .content::before {
-        content: "";
-        display: block;
-        height: calc(${strokeWidth} * 1px);
-        left: 0;
-        position: absolute;
-        right: 0;
-        top: calc(1em + 4px);
-        width: 100%;
-    }
+  .control .content {
+    position: relative;
+  }
 
-    .control:hover .content::before {
-        background: ${accentForegroundHover};
-    }
+  .control .content::before {
+    content: '';
+    display: block;
+    height: calc(${t(strokeWidth)} * 1px);
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: calc(1em + 4px);
+    width: 100%;
+  }
 
-    .control:active .content::before {
-        background: ${accentForegroundActive};
-    }
+  .control:hover .content::before {
+    background: ${t(accentForegroundHover)};
+  }
 
-    .control:${focusVisible} .content::before {
-        background: ${accentForegroundFocus};
-        height: calc(${focusStrokeWidth} * 1px);
-    }
+  .control:active .content::before {
+    background: ${t(accentForegroundActive)};
+  }
 
-    .control:not([href]) {
-        color: ${neutralForegroundRest};
-        cursor: default;
-    }
+  .control:focus-visible .content::before {
+    background: ${t(accentForegroundFocus)};
+    height: calc(${t(focusStrokeWidth)} * 1px);
+  }
 
-    .control:not([href]) .content::before {
-        background: none;
+  .control:not([href]) {
+    color: ${t(neutralForegroundRest)};
+    cursor: default;
+  }
+
+  .control:not([href]) .content::before {
+    background: none;
+  }
+
+  .start,
+  .end {
+    display: flex;
+  }
+
+  ::slotted(svg),
+  ::slotted(jp-icon) {
+    /* TODO: adaptive typography https://github.com/microsoft/fast/issues/2432 */
+    width: 16px;
+    height: 16px;
+  }
+
+  .start {
+    margin-inline-end: 6px;
+  }
+
+  .end {
+    margin-inline-start: 6px;
+  }
+
+  @media (forced-colors: active) {
+    .control:hover .content::before,
+    .control:focus-visible .content::before {
+      background: LinkText;
     }
 
     .start,
     .end {
-        display: flex;
+      fill: ButtonText;
     }
-
-    ::slotted(svg),
-    ::slotted(jp-icon) {
-        /* TODO: adaptive typography https://github.com/microsoft/fast/issues/2432 */
-        width: 16px;
-        height: 16px;
-    }
-
-    .start {
-        margin-inline-end: 6px;
-    }
-
-    .end {
-        margin-inline-start: 6px;
-    }
-`.withBehaviors(
-    forcedColorsStylesheetBehavior(css`
-      .control:hover .content::before,
-                .control:${focusVisible} .content::before {
-        background: ${SystemColors.LinkText};
-      }
-      .start,
-      .end {
-        fill: ${SystemColors.ButtonText};
-      }
-    `)
-  );
+  }
+`;
