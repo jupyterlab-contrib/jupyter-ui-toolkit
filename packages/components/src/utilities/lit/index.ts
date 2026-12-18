@@ -8,6 +8,7 @@
  *   (`jpXxx(options).register()`); `getDefinitionOptions` reads the options.
  * - `cssToken`: consume the FAST design tokens in Lit styles.
  * - `optionalNumberConverter`: attribute converter for optional numbers.
+ * - `booleanConverter`: attribute converter for booleans, `"false"` giving `false`.
  * - `FormAssociated`: mixin for the form-associated components.
  * - `CheckableFormAssociated`: mixin for the form-associated components with a
  *   checked state.

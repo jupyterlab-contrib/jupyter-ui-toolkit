@@ -77,3 +77,18 @@ jp-tree-view {
   color: var(--jp-ui-font-color1);
   padding: 5px;
 }
+
+.jp-DemoDialog {
+  --dialog-width: 400px;
+  --dialog-height: auto;
+
+  /*
+   * The content of the dialog has a fixed position: take the host out of the
+   * flex layout, to avoid its margins moving the other elements when shown.
+   */
+  position: absolute;
+}
+
+.jp-DemoDialog-content {
+  padding: 12px;
+}

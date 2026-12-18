@@ -30,3 +30,26 @@ export const optionalNumberConverter: ComplexAttributeConverter<
     return value === null || value === undefined ? null : `${value}`;
   }
 };
+
+/**
+ * Converter between a boolean property and its attribute.
+ *
+ * Lit version of the FAST `booleanConverter` (used by the `boolean` attribute
+ * mode): the attribute value `'false'` gives `false`, as a missing attribute;
+ * any other value gives `true`. A `true` property sets an empty attribute, a
+ * `false` property removes it.
+ *
+ * Lit's `Boolean` type only checks the presence of the attribute, so
+ * `attr="false"` gives `true`. Use this converter for the properties defaulting
+ * to `true`, which can only be turned off from HTML with `attr="false"`.
+ *
+ * @internal
+ */
+export const booleanConverter: ComplexAttributeConverter<boolean> = {
+  fromAttribute(value: string | null): boolean {
+    return value !== null && value !== 'false';
+  },
+  toAttribute(value: boolean): string | null {
+    return value ? '' : null;
+  }
+};
