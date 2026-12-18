@@ -48,6 +48,8 @@ import {
   allComponents,
   DataGrid as WebDataGrid,
   Icon as WebIcon,
+  jpBreadcrumbItem,
+  jpCheckbox,
   provideJupyterDesignSystem
 } from '@jupyter/web-components';
 import {
@@ -56,6 +58,7 @@ import {
 } from '@jupyterlab/application';
 import { IThemeManager, ReactWidget } from '@jupyterlab/apputils';
 import { Panel, Widget } from '@lumino/widgets';
+import { html } from 'lit';
 import React from 'react';
 import {
   BasicModel,
@@ -65,7 +68,48 @@ import {
 } from './model';
 
 provideJupyterDesignSystem().register(allComponents);
+
+// Customized components, defined with the `custom` prefix: the `jp` elements
+// keep their default options. The prefix is restored to `jp` afterwards, as
+// the design system is shared.
+provideJupyterDesignSystem()
+  .withPrefix('custom')
+  .register(
+    jpCheckbox({
+      // The `checked-indicator` class keeps the default styling of the indicator.
+      checkedIndicator: html`<svg
+        part="checked-indicator"
+        class="checked-indicator"
+        viewBox="0 0 20 20"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M5.4 4L10 8.6L14.6 4L16 5.4L11.4 10L16 14.6L14.6 16L10 11.4L5.4 16L4 14.6L8.6 10L4 5.4Z"
+        />
+      </svg>`
+    }),
+    jpBreadcrumbItem({ separator: '›' })
+  )
+  .withPrefix('jp');
 addJupyterLabThemeChangeListener();
+
+// The customized components have no React wrapper; declare them to use them
+// directly in JSX.
+type CustomElementProps = React.DetailedHTMLProps<
+  React.HTMLAttributes<HTMLElement>,
+  HTMLElement
+> & { checked?: boolean; href?: string };
+
+declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace JSX {
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    interface IntrinsicElements {
+      'custom-checkbox': CustomElementProps;
+      'custom-breadcrumb-item': CustomElementProps;
+    }
+  }
+}
 
 WebIcon.register({
   name: 'search',
@@ -184,7 +228,9 @@ const plugin: JupyterFrontEndPlugin<void> = {
       changeConsoleListener('Radio Group')
     );
 
-    const checkbox = widget.node.querySelectorAll('jp-checkbox');
+    const checkbox = widget.node.querySelectorAll(
+      'jp-checkbox, custom-checkbox'
+    );
     checkbox.forEach(box => {
       box.addEventListener('change', eventListener('Checkbox', true));
     });
@@ -361,7 +407,7 @@ function Artwork(props: { dataRef: React.Ref<WebDataGrid> }): JSX.Element {
           <Checkbox onChange={onCheckedConsole} checked>
             Label
           </Checkbox>
-          <Checkbox onChange={onCheckedConsole}>Label</Checkbox>
+          <custom-checkbox checked>Custom indicator</custom-checkbox>
           <Checkbox onChange={onCheckedConsole} disabled>
             Label
           </Checkbox>
@@ -381,6 +427,11 @@ function Artwork(props: { dataRef: React.Ref<WebDataGrid> }): JSX.Element {
           </BreadcrumbItem>
           <BreadcrumbItem href="#">Item 2</BreadcrumbItem>
           <BreadcrumbItem href="#">Item 3</BreadcrumbItem>
+        </Breadcrumb>
+        <Breadcrumb>
+          <custom-breadcrumb-item href="#">Custom</custom-breadcrumb-item>
+          <custom-breadcrumb-item href="#">separator</custom-breadcrumb-item>
+          <custom-breadcrumb-item href="#">Item 3</custom-breadcrumb-item>
         </Breadcrumb>
         <Card>This is a card</Card>
         <div className="jp-FlexColumn">
@@ -582,7 +633,7 @@ function createNode(): HTMLElement {
       <div class="jp-FlexColumn">
         <label>Checkboxes</label>
         <jp-checkbox checked>Label</jp-checkbox>
-        <jp-checkbox>Label</jp-checkbox>
+        <custom-checkbox checked>Custom indicator</custom-checkbox>
         <jp-checkbox disabled>Label</jp-checkbox>
       </div>
       <jp-switch>Switch</jp-switch>
@@ -600,6 +651,11 @@ function createNode(): HTMLElement {
         </jp-breadcrumb-item>
         <jp-breadcrumb-item href="#">Item 2</jp-breadcrumb-item>
         <jp-breadcrumb-item href="#">Item 3</jp-breadcrumb-item>
+      </jp-breadcrumb>
+      <jp-breadcrumb>
+        <custom-breadcrumb-item href="#">Custom</custom-breadcrumb-item>
+        <custom-breadcrumb-item href="#">separator</custom-breadcrumb-item>
+        <custom-breadcrumb-item href="#">Item 3</custom-breadcrumb-item>
       </jp-breadcrumb>
       <jp-card>This is a card</jp-card>
       <div class="jp-FlexColumn">
