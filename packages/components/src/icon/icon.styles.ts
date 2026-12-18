@@ -1,16 +1,20 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 
-import { css, ElementStyles } from '@microsoft/fast-element';
-import { display } from '@microsoft/fast-foundation';
-import { heightNumber } from '../styles/index.js';
+import { css } from 'lit';
+import { heightNumber } from '../styles-lit/index.js';
 
 /**
- * Styles for Badge
+ * Styles for Icon
  * @public
  */
-export const iconStyles: ElementStyles = css`
-  ${display('inline-block')} :host {
+export const iconStyles = css`
+  :host([hidden]) {
+    display: none !important;
+  }
+
+  :host {
+    display: inline-block;
     inline-size: ${heightNumber};
     block-size: ${heightNumber};
   }
