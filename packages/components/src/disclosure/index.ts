@@ -139,6 +139,8 @@ class JupyterDisclosure extends LitElement {
     this.hide();
     this._height = getCurrentHeight();
     this.details.open = this.expanded;
+    // Set the initial height, the transition of the first toggle starts from it.
+    this.details.style.setProperty('height', `${this.disclosureHeight}px`);
   }
 
   protected updated(changedProperties: PropertyValues<this>): void {
