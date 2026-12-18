@@ -2,14 +2,13 @@
 // Copyright (c) Microsoft Corporation.
 // Distributed under the terms of the Modified BSD License.
 
-import { attr } from '@microsoft/fast-element';
-import {
-  Disclosure,
-  disclosureTemplate as template
-} from '@microsoft/fast-foundation';
+import { html, LitElement, PropertyValues } from 'lit';
+import { property, query } from 'lit/decorators.js';
 import { disclosureStyles as styles } from './disclosure.styles.js';
+import { litRegistry } from '../utilities/lit/index.js';
+
 /**
- * Types of anchor appearance.
+ * Types of disclosure appearance.
  * @public
  */
 export type DisclosureAppearance = 'accent' | 'lightweight';
@@ -17,92 +16,179 @@ export type DisclosureAppearance = 'accent' | 'lightweight';
 /**
  * Disclosure class
  *
+ * Based largely on the {@link https://w3c.github.io/aria-practices/#disclosure | disclosure element }.
+ *
+ * @slot start - Content which can be provided before the summary content
+ * @slot end - Content which can be provided after the summary content
+ * @slot title - The summary content
+ * @slot - The default slot for the disclosure content
+ * @fires toggle - Fires a toggle event when the summary is toggled
+ *
  * @public
  * @tagname jp-disclosure
  */
-class JupyterDisclosure extends Disclosure {
-  /**
-   * Disclosure default height
-   */
-  private height = 0;
-  /**
-   * Disclosure height after it's expanded
-   */
-  private totalHeight = 0;
-
-  public connectedCallback(): void {
-    super.connectedCallback();
-    if (!this.appearance) {
-      this.appearance = 'accent';
-    }
-  }
+class JupyterDisclosure extends LitElement {
+  static styles = styles;
 
   /**
-   * The appearance the anchor should have.
+   * The appearance the disclosure should have.
    *
    * @public
    * @remarks
    * HTML Attribute: appearance
    */
-  @attr
-  public appearance?: DisclosureAppearance;
-  public appearanceChanged(
-    oldValue: DisclosureAppearance,
-    newValue: DisclosureAppearance
-  ): void {
-    if (oldValue !== newValue) {
-      this.classList.add(newValue);
-      this.classList.remove(oldValue);
-    }
+  @property({ reflect: true })
+  appearance: DisclosureAppearance = 'accent';
+
+  /**
+   * Whether the disclosure is expanded.
+   *
+   * @public
+   * @remarks
+   * HTML Attribute: expanded
+   */
+  @property({ type: Boolean, reflect: true })
+  expanded = false;
+
+  /**
+   * The summary of the disclosure, used if the title slot is empty.
+   *
+   * @public
+   * @remarks
+   * HTML Attribute: title
+   */
+  @property({ reflect: true })
+  title = '';
+
+  /**
+   * The details element.
+   *
+   * @internal
+   */
+  @query('details')
+  details!: HTMLDetailsElement;
+
+  /**
+   * Disclosure height when collapsed.
+   */
+  private _height = 0;
+
+  /**
+   * Disclosure height when expanded.
+   */
+  private _totalHeight = 0;
+
+  /**
+   * Show extra content.
+   *
+   * @public
+   */
+  show(): void {
+    this.details.open = true;
   }
 
   /**
-   * Set disclosure height while transitioning
-   * @override
+   * Hide extra content.
+   *
+   * @public
    */
-  protected onToggle() {
-    super.onToggle();
+  hide(): void {
+    this.details.open = false;
+  }
+
+  /**
+   * Toggle the current (expanded/collapsed) state.
+   *
+   * @public
+   */
+  toggle(): void {
+    this.details.open = !this.details.open;
+  }
+
+  /**
+   * The height of the disclosure in its current state.
+   *
+   * @public
+   */
+  get disclosureHeight(): number {
+    return this.expanded ? this._totalHeight : this._height;
+  }
+
+  protected render(): unknown {
+    return html`<details class="disclosure" @toggle=${this._handleToggle}>
+      <summary
+        class="invoker"
+        role="button"
+        aria-controls="disclosure-content"
+        aria-expanded=${this.expanded}
+      >
+        <slot name="start"></slot>
+        <slot name="title">${this.title}</slot>
+        <slot name="end"></slot>
+      </summary>
+      <div id="disclosure-content"><slot></slot></div>
+    </details>`;
+  }
+
+  protected firstUpdated(changedProperties: PropertyValues<this>): void {
+    super.firstUpdated(changedProperties);
+    // Measure the heights of both states, used to animate the transition.
+    const getCurrentHeight = () => this.details.getBoundingClientRect().height;
+    this.show();
+    this._totalHeight = getCurrentHeight();
+    this.hide();
+    this._height = getCurrentHeight();
+    this.details.open = this.expanded;
+    // Set the initial height, the transition of the first toggle starts from it.
     this.details.style.setProperty('height', `${this.disclosureHeight}px`);
   }
 
-  /**
-   * Calculate disclosure height before and after expanded
-   * @override
-   */
-  protected setup() {
-    super.setup();
-
-    const getCurrentHeight = () => this.details.getBoundingClientRect().height;
-    this.show();
-    this.totalHeight = getCurrentHeight();
-    this.hide();
-    this.height = getCurrentHeight();
-
-    if (this.expanded) {
-      this.show();
+  protected updated(changedProperties: PropertyValues<this>): void {
+    super.updated(changedProperties);
+    if (changedProperties.has('appearance')) {
+      // Keep the class of the appearance on the host, as the FAST component did.
+      const previous = changedProperties.get('appearance');
+      if (previous) {
+        this.classList.remove(previous);
+      }
+      if (this.appearance) {
+        this.classList.add(this.appearance);
+      }
+    }
+    // The old value is undefined on the first update.
+    if (changedProperties.get('expanded') !== undefined) {
+      // Set the height to animate the transition.
+      this.details.style.setProperty('height', `${this.disclosureHeight}px`);
+      if (this.details.open !== this.expanded) {
+        this.details.open = this.expanded;
+      }
     }
   }
 
-  get disclosureHeight(): number {
-    return this.expanded ? this.totalHeight : this.height;
+  private _handleToggle(): void {
+    if (this.expanded === this.details.open) {
+      // The state did not change (e.g. the heights measurement, or the
+      // expanded property set programmatically).
+      return;
+    }
+    this.expanded = this.details.open;
+    this.dispatchEvent(
+      new CustomEvent('toggle', {
+        bubbles: true,
+        composed: true,
+        cancelable: true
+      })
+    );
   }
 }
 
 /**
- * A function that returns a {@link @microsoft/fast-foundation#Disclosure} registration for configuring the component with a DesignSystem.
- * Implements {@link @microsoft/fast-foundation#disclosureTemplate}
- *
+ * A function that returns a {@link Disclosure} registration for configuring the component with a DesignSystem.
  *
  * @public
  * @remarks
- * Generates HTML Element: `<jp-Disclosure>`
- *
+ * Generates HTML Element: `<jp-disclosure>`
  */
-export const jpDisclosure = JupyterDisclosure.compose({
-  baseName: 'disclosure',
-  baseClass: Disclosure,
-  template,
-  styles
-});
+export const jpDisclosure = litRegistry('disclosure', JupyterDisclosure);
 
 export { JupyterDisclosure as Disclosure, styles as disclosureStyles };
