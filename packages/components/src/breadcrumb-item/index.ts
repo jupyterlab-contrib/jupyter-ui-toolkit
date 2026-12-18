@@ -6,7 +6,23 @@ import { html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { BaseAnchor } from '../anchor/base-anchor.js';
 import { breadcrumbItemStyles as styles } from './breadcrumb-item.styles.js';
-import { litRegistry } from '../utilities/lit/index.js';
+import {
+  DefinitionContent,
+  getDefinitionOptions,
+  litRegistry
+} from '../utilities/lit/index.js';
+
+/**
+ * Breadcrumb item definition options
+ *
+ * @public
+ */
+export interface BreadcrumbItemOptions {
+  /**
+   * The separator displayed after the item (except for the last one)
+   */
+  separator: DefinitionContent;
+}
 
 /**
  * Breadcrumb item class
@@ -16,7 +32,8 @@ import { litRegistry } from '../utilities/lit/index.js';
  *
  * @slot start - Content which can be provided before the item content
  * @slot end - Content which can be provided after the item content
- * @slot separator - Custom separator, `/` by default
+ * @slot separator - Custom separator, the `separator` definition option
+ * (`/` by default)
  * @slot - The default slot for the item content
  * @csspart listitem - The wrapping container for the item
  * @csspart control - The link element (only if `href` is set)
@@ -32,6 +49,15 @@ class JupyterBreadcrumbItem extends BaseAnchor {
   static styles = styles;
 
   /**
+   * The default definition options.
+   *
+   * @internal
+   */
+  static definitionOptions: BreadcrumbItemOptions = {
+    separator: '/'
+  };
+
+  /**
    * Whether the separator is displayed.
    *
    * It is set by the parent breadcrumb (hidden for the last item).
@@ -39,7 +65,7 @@ class JupyterBreadcrumbItem extends BaseAnchor {
    * @internal
    */
   @property({ attribute: false })
-  separator = true;
+  showSeparator = true;
 
   /**
    * See {@link https://www.w3.org/TR/wai-aria-1.1/#aria-current} for more information.
@@ -57,13 +83,14 @@ class JupyterBreadcrumbItem extends BaseAnchor {
   ariaCurrent: string | null;
 
   protected render(): unknown {
+    const { separator } = getDefinitionOptions<BreadcrumbItemOptions>(this);
     return html`<div role="listitem" class="listitem" part="listitem">
       ${this.href
         ? this.renderAnchor()
         : html`${this.renderStart()}<slot></slot>${this.renderEnd()}`}
-      ${this.separator
+      ${this.showSeparator
         ? html`<span class="separator" part="separator" aria-hidden="true"
-            ><slot name="separator">/</slot></span
+            ><slot name="separator">${separator}</slot></span
           >`
         : nothing}
     </div>`;
@@ -77,9 +104,12 @@ class JupyterBreadcrumbItem extends BaseAnchor {
  * @remarks
  * Generates HTML Element: `<jp-breadcrumb-item>`
  *
+ * The separator can be customized with the {@link BreadcrumbItemOptions},
+ * e.g. `jpBreadcrumbItem({ separator: '>' })`.
+ *
  * {@link https://developer.mozilla.org/en-US/docs/Web/API/ShadowRoot/delegatesFocus | delegatesFocus}
  */
-export const jpBreadcrumbItem = litRegistry(
+export const jpBreadcrumbItem = litRegistry<BreadcrumbItemOptions>(
   'breadcrumb-item',
   JupyterBreadcrumbItem
 );

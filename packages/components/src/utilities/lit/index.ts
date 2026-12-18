@@ -4,7 +4,8 @@
 /**
  * Helpers for the components migrated from `@microsoft/fast-foundation` to Lit.
  *
- * - `litRegistry`: same registration API as the FAST components (`jpXxx().register()`).
+ * - `litRegistry`: same registration API as the FAST components
+ *   (`jpXxx(options).register()`); `getDefinitionOptions` reads the options.
  * - `cssToken`: consume the FAST design tokens in Lit styles.
  * - `optionalNumberConverter`: attribute converter for optional numbers.
  * - `FormAssociated`: mixin for the form-associated components.

@@ -154,3 +154,34 @@ test.describe('jpCheckbox', () => {
     ).toEqual(true);
   });
 });
+
+test.describe('jpCheckbox options', () => {
+  test('should render the custom indicators', async ({ page }) => {
+    await page.goto(
+      '/iframe.html?id=components-checkbox--with-custom-indicators'
+    );
+
+    const element = page.locator('custom-checkbox');
+    await expect(element).toHaveAttribute('aria-checked', 'true');
+    await expect(element.locator('.custom-indicator')).toHaveText(['✓', '–']);
+  });
+
+  test('should keep the default indicators of the default element', async ({
+    page
+  }) => {
+    await page.goto(
+      '/iframe.html?id=components-checkbox--with-custom-indicators'
+    );
+
+    await page.evaluate(() => {
+      document.body.insertAdjacentHTML(
+        'beforeend',
+        '<jp-checkbox checked>Label</jp-checkbox>'
+      );
+    });
+
+    const element = page.locator('jp-checkbox');
+    await expect(element.locator('svg.checked-indicator')).toHaveCount(1);
+    await expect(element.locator('.custom-indicator')).toHaveCount(0);
+  });
+});

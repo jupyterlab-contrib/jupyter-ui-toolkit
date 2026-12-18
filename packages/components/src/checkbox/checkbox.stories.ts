@@ -1,8 +1,9 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
 import type { Meta, StoryFn, StoryObj } from '@storybook/html-vite';
+import { html } from 'lit';
 import { action } from 'storybook/actions';
-import { Checkbox } from './index.js';
+import { Checkbox, jpCheckbox } from './index.js';
 
 export default {
   title: 'Components/Checkbox',
@@ -90,4 +91,49 @@ export const WithError: StoryObj = { render: Template.bind({}) };
 WithError.args = {
   ...Default.args,
   ariaInvalid: true
+};
+
+/**
+ * The indicators can be customized when registering the element, here with
+ * the `custom` prefix:
+ *
+ * ```ts
+ * provideJupyterDesignSystem()
+ *   .withPrefix('custom')
+ *   .register(
+ *     jpCheckbox({
+ *       checkedIndicator: html`<span class="checked-indicator">✓</span>`,
+ *       indeterminateIndicator: html`<span class="indeterminate">–</span>`
+ *     })
+ *   );
+ * ```
+ */
+export const WithCustomIndicators: StoryObj = {
+  render: (args): HTMLElement => {
+    jpCheckbox({
+      checkedIndicator: html`<span
+        part="checked-indicator"
+        class="checked-indicator custom-indicator"
+        >✓</span
+      >`,
+      indeterminateIndicator: html`<span
+        part="indeterminate-indicator"
+        class="custom-indicator"
+        >–</span
+      >`
+    }).register(undefined, { elementPrefix: 'custom' });
+
+    const container = document.createElement('div');
+    container.insertAdjacentHTML(
+      'afterbegin',
+      `<custom-checkbox ${args.checked ? 'checked' : ''}>
+        ${args.label}
+      </custom-checkbox>`
+    );
+    return container.firstElementChild as HTMLElement;
+  }
+};
+WithCustomIndicators.args = {
+  ...Default.args,
+  checked: true
 };

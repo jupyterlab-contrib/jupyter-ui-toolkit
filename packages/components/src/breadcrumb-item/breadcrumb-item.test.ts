@@ -47,3 +47,34 @@ test('should render a link only if href is set', async ({ page }) => {
   await expect(item.locator('a')).toHaveCount(0);
   await expect(item).toContainText('Breadcrumb item');
 });
+
+test.describe('jpBreadcrumbItem options', () => {
+  test('should render the custom separator', async ({ page }) => {
+    await page.goto(
+      '/iframe.html?id=components-breadcrumb-item--with-custom-separator'
+    );
+
+    await expect(
+      page.locator('custom-breadcrumb-item').locator('.separator')
+    ).toHaveText('>');
+  });
+
+  test('should keep the default separator of the default element', async ({
+    page
+  }) => {
+    await page.goto(
+      '/iframe.html?id=components-breadcrumb-item--with-custom-separator'
+    );
+
+    await page.evaluate(() => {
+      document.body.insertAdjacentHTML(
+        'beforeend',
+        '<jp-breadcrumb-item>Breadcrumb item</jp-breadcrumb-item>'
+      );
+    });
+
+    await expect(
+      page.locator('jp-breadcrumb-item').locator('.separator')
+    ).toHaveText('/');
+  });
+});
