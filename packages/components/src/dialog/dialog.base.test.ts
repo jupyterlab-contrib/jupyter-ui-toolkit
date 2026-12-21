@@ -2,7 +2,7 @@
 // Copyright (c) Microsoft Corporation.
 // Distributed under the terms of the Modified BSD License.
 
-import type { Dialog as JpDialogType } from '@microsoft/fast-foundation';
+import type { Dialog as JpDialogType } from './index.js';
 import test, { expect } from '../utilities/storybook/playwright.js';
 
 type JpDialog = HTMLElement & JpDialogType;

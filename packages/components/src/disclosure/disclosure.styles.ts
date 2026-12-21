@@ -2,8 +2,7 @@
 // Copyright (c) Microsoft Corporation.
 // Distributed under the terms of the Modified BSD License.
 
-import { css, ElementStyles } from '@microsoft/fast-element';
-import { FoundationElementTemplate } from '@microsoft/fast-foundation';
+import { css } from 'lit';
 import {
   accentFillActive,
   accentFillHover,
@@ -19,15 +18,13 @@ import {
   strokeWidth,
   typeRampBaseFontSize
 } from '../design-tokens.js';
+import { cssToken as t } from '../utilities/lit/index.js';
 
 /**
  * Styles for Disclosure
  * @public
  */
-export const disclosureStyles: FoundationElementTemplate<ElementStyles> = (
-  context,
-  definition
-) => css`
+export const disclosureStyles = css`
   .disclosure {
     transition: height 0.35s;
   }
@@ -41,11 +38,11 @@ export const disclosureStyles: FoundationElementTemplate<ElementStyles> = (
   }
 
   :host([appearance='accent']) .invoker {
-    background: ${accentFillRest};
-    color: ${foregroundOnAccentRest};
-    font-family: ${bodyFont};
-    font-size: ${typeRampBaseFontSize};
-    border-radius: calc(${controlCornerRadius} * 1px);
+    background: ${t(accentFillRest)};
+    color: ${t(foregroundOnAccentRest)};
+    font-family: ${t(bodyFont)};
+    font-size: ${t(typeRampBaseFontSize)};
+    border-radius: calc(${t(controlCornerRadius)} * 1px);
     outline: none;
     cursor: pointer;
     margin: 16px 0;
@@ -54,30 +51,31 @@ export const disclosureStyles: FoundationElementTemplate<ElementStyles> = (
   }
 
   :host([appearance='accent']) .invoker:active {
-    background: ${accentFillActive};
-    color: ${foregroundOnAccentActive};
+    background: ${t(accentFillActive)};
+    color: ${t(foregroundOnAccentActive)};
   }
 
   :host([appearance='accent']) .invoker:hover {
-    background: ${accentFillHover};
-    color: ${foregroundOnAccentHover};
+    background: ${t(accentFillHover)};
+    color: ${t(foregroundOnAccentHover)};
   }
 
   :host([appearance='lightweight']) .invoker {
     background: transparent;
-    color: ${accentForegroundRest};
-    border-bottom: calc(${strokeWidth} * 1px) solid ${accentForegroundRest};
+    color: ${t(accentForegroundRest)};
+    border-bottom: calc(${t(strokeWidth)} * 1px) solid
+      ${t(accentForegroundRest)};
     cursor: pointer;
     width: max-content;
     margin: 16px 0;
   }
 
   :host([appearance='lightweight']) .invoker:active {
-    border-bottom-color: ${accentForegroundActive};
+    border-bottom-color: ${t(accentForegroundActive)};
   }
 
   :host([appearance='lightweight']) .invoker:hover {
-    border-bottom-color: ${accentForegroundHover};
+    border-bottom-color: ${t(accentForegroundHover)};
   }
 
   .disclosure[open] .invoker ~ * {

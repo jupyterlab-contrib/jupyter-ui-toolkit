@@ -15,6 +15,7 @@ import {
   Combobox,
   DataGrid,
   DateField,
+  Dialog,
   Disclosure,
   Divider,
   Icon,
@@ -190,7 +191,10 @@ const plugin: JupyterFrontEndPlugin<void> = {
       };
       return f;
     };
-    const buttons = widget.node.querySelectorAll('jp-button');
+    // The dialog buttons have their own listeners.
+    const buttons = widget.node.querySelectorAll(
+      'jp-button:not(.jp-DemoDialog-button)'
+    );
     buttons.forEach(button => {
       button.addEventListener('click', clickListener);
     });
@@ -234,6 +238,17 @@ const plugin: JupyterFrontEndPlugin<void> = {
     checkbox.forEach(box => {
       box.addEventListener('change', eventListener('Checkbox', true));
     });
+
+    const dialog = widget.node.querySelector('jp-dialog') as any;
+    widget.node
+      .querySelector('#open-dialog')
+      ?.addEventListener('click', () => dialog?.show());
+    dialog?.querySelectorAll('jp-button').forEach((button: HTMLElement) => {
+      button.addEventListener('click', () => dialog.hide());
+    });
+    // Escape key or click on the overlay
+    dialog?.addEventListener('cancel', () => dialog.hide());
+    dialog?.addEventListener('close', eventListener('Dialog'));
 
     const switch_ = widget.node.querySelector('jp-switch');
     switch_?.addEventListener('change', changeListener('Switch'));
@@ -297,6 +312,9 @@ function Artwork(props: { dataRef: React.Ref<WebDataGrid> }): JSX.Element {
   const [tooltipAnchor, setTooltipAnchor] = React.useState<HTMLElement | null>(
     null
   );
+  // The dialog is only rendered when open, as the `hidden` property is set by
+  // the React wrapper after the first rendering.
+  const [dialogOpen, setDialogOpen] = React.useState(false);
 
   const onEvent = (event: any) => {
     console.log(event);
@@ -416,6 +434,31 @@ function Artwork(props: { dataRef: React.Ref<WebDataGrid> }): JSX.Element {
         <Disclosure title="Disclosure">
           <p>Very long blabla</p>
         </Disclosure>
+        <div className="jp-FlexColumn">
+          <label>Dialog</label>
+          <Button onClick={() => setDialogOpen(true)}>Open dialog</Button>
+          {dialogOpen && (
+            <Dialog
+              className="jp-DemoDialog"
+              aria-label="React dialog"
+              onCancel={() => setDialogOpen(false)}
+            >
+              <div className="jp-DemoDialog-content">
+                <h2>React dialog</h2>
+                <p>Press Escape or click outside to dismiss it.</p>
+                <div className="jp-FlexRow">
+                  <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
+                  <Button
+                    appearance="accent"
+                    onClick={() => setDialogOpen(false)}
+                  >
+                    OK
+                  </Button>
+                </div>
+              </div>
+            </Dialog>
+          )}
+        </div>
       </div>
       <div className="jp-FlexColumn" style={{ gridColumn: 3 }}>
         <Avatar shape="circle">JS</Avatar>
@@ -640,6 +683,20 @@ function createNode(): HTMLElement {
       <jp-disclosure title="Disclosure">
         <p>Very long blablabla to be disclosed.</p>
       </jp-disclosure>
+      <div class="jp-FlexColumn">
+        <label>Dialog</label>
+        <jp-button id="open-dialog" class="jp-DemoDialog-button">Open dialog</jp-button>
+        <jp-dialog class="jp-DemoDialog" aria-label="Web component dialog" hidden>
+          <div class="jp-DemoDialog-content">
+            <h2>Web component dialog</h2>
+            <p>Press Escape or click outside to dismiss it.</p>
+            <div class="jp-FlexRow">
+              <jp-button class="jp-DemoDialog-button">Cancel</jp-button>
+              <jp-button class="jp-DemoDialog-button" appearance="accent">OK</jp-button>
+            </div>
+          </div>
+        </jp-dialog>
+      </div>
     </div>
     <div class="jp-FlexColumn" style="grid-column: 3;">
       <jp-badge>18</jp-badge>

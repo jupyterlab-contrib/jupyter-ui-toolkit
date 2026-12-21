@@ -1,5 +1,10 @@
-import { DOM, FASTElement, customElement, attr } from '@microsoft/fast-element';
-import { iconStyles as styles } from './icon.styles';
+// Copyright (c) Jupyter Development Team.
+// Distributed under the terms of the Modified BSD License.
+
+import { LitElement } from 'lit';
+import { property } from 'lit/decorators.js';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
+import { iconStyles as styles } from './icon.styles.js';
 
 /**
  * Icon definition
@@ -24,20 +29,24 @@ export interface IconDefinition {
  *
  * To style your icon, you should set `fill` and/or `stroke` attributes to `currentColor`.
  * Then the icon will be colored with the active text color.
+ *
+ * @tagname jp-icon
  */
-@customElement({
-  name: 'jp-icon',
-  styles
-})
-export class Icon extends FASTElement {
+export class Icon extends LitElement {
+  static styles = styles;
+
   private static iconsMap = new Map<string, string>();
-  private static _defaultIcon =
-    DOM.createHTML(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16">
+  private static _defaultIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16">
     <path
       d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"
       fill="currentColor"
     />
-  </svg>`);
+  </svg>`;
+
+  /**
+   * The connected icons, updated when an icon is (re)defined.
+   */
+  private static _instances = new Set<Icon>();
 
   /**
    * Register a new icon.
@@ -54,15 +63,14 @@ export class Icon extends FASTElement {
         }`
       );
     }
-    Icon.iconsMap.set(options.name, DOM.createHTML(options.svgStr));
+    Icon.iconsMap.set(options.name, options.svgStr);
 
     // Rerender all existing icons with the same name
-    document
-      ?.querySelectorAll(`jp-icon[name="${options.name}"]`)
-      .forEach((node: HTMLElement) => {
-        node.setAttribute('name', '');
-        node.setAttribute('name', options.name);
-      });
+    Icon._instances.forEach(icon => {
+      if (icon.name === options.name) {
+        icon.requestUpdate();
+      }
+    });
   }
 
   /**
@@ -72,6 +80,13 @@ export class Icon extends FASTElement {
    */
   static setDefaultIcon(svgStr: string): void {
     Icon._defaultIcon = svgStr;
+
+    // Rerender all existing icons displaying the default icon
+    Icon._instances.forEach(icon => {
+      if (!Icon.iconsMap.has(icon.name)) {
+        icon.requestUpdate();
+      }
+    });
   }
 
   /**
@@ -86,23 +101,30 @@ export class Icon extends FASTElement {
 
   /**
    * Name of the icon to display.
+   *
+   * @public
+   * @remarks
+   * HTML Attribute: name
    */
-  @attr name: string;
-  nameChanged() {
-    if (this.shadowRoot) {
-      this.shadowRoot.innerHTML = this.getSvg();
+  @property({ reflect: true })
+  name: string;
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    Icon._instances.add(this);
+    if (this.hasUpdated) {
+      // The SVG may have changed while the icon was detached.
+      this.requestUpdate();
     }
   }
 
-  /**
-   * The connected callback for this FASTElement.
-   * @remarks
-   * This method is invoked by the platform whenever this FASTElement
-   * becomes connected to the document.
-   */
-  connectedCallback(): void {
-    super.connectedCallback();
-    this.nameChanged();
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    Icon._instances.delete(this);
+  }
+
+  protected render(): unknown {
+    return unsafeHTML(this.getSvg());
   }
 
   /**
@@ -111,6 +133,13 @@ export class Icon extends FASTElement {
   protected getSvg(): string {
     return Icon.iconsMap.get(this.name) ?? Icon.defaultIcon();
   }
+}
+
+// The element is defined when the module is loaded, as with FAST
+// (`@customElement`). Contrary to the other components, it is not registered
+// with a design system.
+if (!customElements.get('jp-icon')) {
+  customElements.define('jp-icon', Icon);
 }
 
 export { styles as iconStyles };

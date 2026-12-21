@@ -2,21 +2,23 @@
 // Copyright (c) Microsoft Corporation.
 // Distributed under the terms of the Modified BSD License.
 
-import { css, ElementStyles } from '@microsoft/fast-element';
-import { display, FoundationElementTemplate } from '@microsoft/fast-foundation';
+import { css } from 'lit';
 import { designUnit } from '../design-tokens.js';
+import { cssToken as t } from '../utilities/lit/index.js';
 
 /**
  * Styles for Radio Group
  * @public
  */
-export const radioGroupStyles: FoundationElementTemplate<ElementStyles> = (
-  context,
-  definition
-) => css`
-  ${display('flex')} :host {
+export const radioGroupStyles = css`
+  :host([hidden]) {
+    display: none !important;
+  }
+
+  :host {
+    display: flex;
     align-items: flex-start;
-    margin: calc(${designUnit} * 1px) 0;
+    margin: calc(${t(designUnit)} * 1px) 0;
     flex-direction: column;
   }
   .positioning-region {
