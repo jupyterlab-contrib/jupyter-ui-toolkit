@@ -112,6 +112,10 @@ export class Icon extends LitElement {
   connectedCallback(): void {
     super.connectedCallback();
     Icon._instances.add(this);
+    if (this.hasUpdated) {
+      // The SVG may have changed while the icon was detached.
+      this.requestUpdate();
+    }
   }
 
   disconnectedCallback(): void {

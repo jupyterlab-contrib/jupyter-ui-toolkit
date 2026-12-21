@@ -129,6 +129,11 @@ class JupyterRadioGroup extends LitElement {
     this.setAttribute('role', 'radiogroup');
     this._direction =
       this.closest<HTMLElement>('[dir]')?.dir === 'rtl' ? 'rtl' : 'ltr';
+    // On reconnection, the slot assignment does not change, so `slotchange`
+    // is not fired: restore the listeners removed in `disconnectedCallback`.
+    this.slottedRadioButtons.forEach(radio => {
+      radio.addEventListener('change', this._handleRadioChange);
+    });
   }
 
   disconnectedCallback(): void {
@@ -393,7 +398,13 @@ class JupyterRadioGroup extends LitElement {
     }
     // Loop to get to the next radio that is not disabled; matching the native
     // radio group, which does not select an item if there is only 1 in the group.
-    while (index < group.length && group.length > 1) {
+    // The loop is limited to one pass through the radios, in case the focused
+    // radio is not in the group anymore.
+    for (
+      let steps = 0;
+      index < group.length && group.length > 1 && steps < group.length;
+      steps++
+    ) {
       if (!group[index].disabled) {
         this._moveToRadioByIndex(group, index);
         break;
@@ -429,8 +440,13 @@ class JupyterRadioGroup extends LitElement {
       (this.previousElementSibling as HTMLElement | null)?.focus();
       return;
     }
-    // Loop to get to the previous radio that is not disabled.
-    while (index >= 0 && group.length > 1) {
+    // Loop to get to the previous radio that is not disabled, limited to one
+    // pass through the radios.
+    for (
+      let steps = 0;
+      index >= 0 && group.length > 1 && steps < group.length;
+      steps++
+    ) {
       if (!group[index].disabled) {
         this._moveToRadioByIndex(group, index);
         break;

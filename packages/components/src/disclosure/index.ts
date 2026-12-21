@@ -84,7 +84,7 @@ class JupyterDisclosure extends LitElement {
    * @public
    */
   show(): void {
-    this.details.open = true;
+    this._setOpen(true);
   }
 
   /**
@@ -93,7 +93,7 @@ class JupyterDisclosure extends LitElement {
    * @public
    */
   hide(): void {
-    this.details.open = false;
+    this._setOpen(false);
   }
 
   /**
@@ -102,7 +102,7 @@ class JupyterDisclosure extends LitElement {
    * @public
    */
   toggle(): void {
-    this.details.open = !this.details.open;
+    this._setOpen(!(this.hasUpdated ? this.details.open : this.expanded));
   }
 
   /**
@@ -162,6 +162,18 @@ class JupyterDisclosure extends LitElement {
       if (this.details.open !== this.expanded) {
         this.details.open = this.expanded;
       }
+    }
+  }
+
+  /**
+   * Open or close the details element; before the first render, set the
+   * expanded state, applied to the details element in `firstUpdated`.
+   */
+  private _setOpen(open: boolean): void {
+    if (this.hasUpdated) {
+      this.details.open = open;
+    } else {
+      this.expanded = open;
     }
   }
 

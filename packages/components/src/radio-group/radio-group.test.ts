@@ -154,4 +154,43 @@ test.describe('Radio group behavior', () => {
     await expect(page.locator('jp-radio[name="fruit"]')).toHaveCount(9);
     await expect(page.locator('jp-radio[aria-invalid="true"]')).toHaveCount(9);
   });
+
+  test('should keep the selection consistent after being reattached', async ({
+    page
+  }) => {
+    const group = page.locator('jp-radio-group');
+    await page.locator('jp-radio[value="oranges"]').click();
+    await group.evaluate(node => {
+      const parent = node.parentElement as HTMLElement;
+      node.remove();
+      parent.appendChild(node);
+    });
+
+    await page.locator('jp-radio[value="kiwi"]').click();
+    await expect(group).toHaveAttribute('value', 'kiwi');
+    await expect(page.locator('jp-radio[aria-checked="true"]')).toHaveCount(1);
+  });
+
+  test('should not loop when the focused radio is removed and the others are disabled', async ({
+    page
+  }) => {
+    await page.locator('jp-radio[value="apples"]').click();
+    const group = page.locator('jp-radio-group');
+    await group.evaluate(node => {
+      node.querySelector('jp-radio[value="apples"]')?.remove();
+      node.querySelectorAll('jp-radio').forEach(radio => {
+        (radio as any).disabled = true;
+      });
+    });
+
+    // Would freeze the page if the navigation loops forever.
+    await group.evaluate(node => {
+      for (const key of ['ArrowRight', 'ArrowLeft']) {
+        node.dispatchEvent(
+          new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+        );
+      }
+    });
+    await expect(page.locator('jp-radio[aria-checked="true"]')).toHaveCount(0);
+  });
 });

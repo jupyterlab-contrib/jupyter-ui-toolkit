@@ -68,3 +68,22 @@ test('should rerender the icons when the default icon is set', async ({
   });
   await expect(icon.locator('svg')).toHaveClass('custom-default');
 });
+
+test('should rerender an icon reattached after its icon was registered', async ({
+  page
+}) => {
+  await page.goto('/iframe.html?id=components-icon--default');
+
+  const icon = page.locator('jp-icon');
+  await icon.locator('svg').waitFor();
+  await icon.evaluate(node => {
+    const parent = node.parentElement as HTMLElement;
+    node.remove();
+    (node.constructor as any).register({
+      name: node.getAttribute('name'),
+      svgStr: '<svg class="reattached-icon" viewBox="0 0 10 10"></svg>'
+    });
+    parent.appendChild(node);
+  });
+  await expect(icon.locator('svg')).toHaveClass('reattached-icon');
+});

@@ -76,3 +76,33 @@ test('should render the title as default summary', async ({ page }) => {
     'accent'
   );
 });
+
+test('should accept the methods before the first render', async ({ page }) => {
+  await page.goto('/iframe.html?id=components-disclosure--default');
+  await page.locator('jp-disclosure').waitFor();
+
+  await page.evaluate(() => {
+    const create = (id: string) => {
+      const disclosure = document.createElement('jp-disclosure');
+      disclosure.id = id;
+      disclosure.setAttribute('title', id);
+      disclosure.innerHTML = '<p>Content</p>';
+      document.body.appendChild(disclosure);
+      return disclosure as any;
+    };
+    create('shown').show();
+    create('toggled').toggle();
+    const hidden = create('hidden');
+    hidden.show();
+    hidden.hide();
+  });
+
+  for (const id of ['shown', 'toggled']) {
+    const disclosure = page.locator(`#${id}`);
+    await expect(disclosure).toHaveAttribute('expanded', '');
+    await expect(disclosure.locator('details')).toHaveJSProperty('open', true);
+  }
+  const hidden = page.locator('#hidden');
+  await expect(hidden).not.toHaveAttribute('expanded');
+  await expect(hidden.locator('details')).toHaveJSProperty('open', false);
+});
