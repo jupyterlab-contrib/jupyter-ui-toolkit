@@ -1,11 +1,6 @@
 // Copyright (c) Jupyter Development Team.
 // Distributed under the terms of the Modified BSD License.
-import type {
-  HtmlRenderer,
-  Meta,
-  StoryObj,
-  StoryFn
-} from '@storybook/html-vite';
+import type { Meta, StoryObj, StoryFn } from '@storybook/html-vite';
 
 export default {
   title: 'Components/Accordion',
@@ -20,9 +15,9 @@ export default {
   }
 } as Meta;
 
-const Template: StoryFn<HtmlRenderer> = (args, context): string => {
+const Template: StoryFn = (args, context): string => {
   return `
-  <jp-accordion>
+  <jp-accordion ${args.expandMode ? `expand-mode="${args.expandMode}"` : ''}>
       <jp-accordion-item expanded>
           <span slot="heading">Panel one</span>
           Panel one content
@@ -40,3 +35,8 @@ const Template: StoryFn<HtmlRenderer> = (args, context): string => {
 
 export const Default: StoryObj = { render: Template.bind({}) };
 Default.args = {};
+
+export const SingleExpandMode: StoryObj = { render: Template.bind({}) };
+SingleExpandMode.args = {
+  expandMode: 'single'
+};
