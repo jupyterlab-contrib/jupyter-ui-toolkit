@@ -130,4 +130,67 @@ test.describe('Accordion behavior', () => {
     await expect(items.first()).toHaveAttribute('aria-disabled', 'true');
     await expect(items.nth(1)).not.toHaveAttribute('aria-disabled');
   });
+
+  test('should keep the last opened item when switching to single mode', async ({
+    page
+  }) => {
+    await page.goto('/iframe.html?id=components-accordion--default');
+
+    const accordion = page.locator('jp-accordion');
+    const items = page.locator('jp-accordion-item');
+    const expanded = page.locator('jp-accordion-item[expanded]');
+    await expect(expanded).toHaveCount(2);
+
+    // Close all the items, then open them in a different order than the DOM.
+    for (const item of await expanded.all().then(all => all.reverse())) {
+      await item.locator('button').click();
+    }
+    await expect(expanded).toHaveCount(0);
+    await items.nth(2).locator('button').click();
+    await items.nth(1).locator('button').click();
+    await items.nth(0).locator('button').click();
+    // Close the last opened one: the previous one should be kept.
+    await items.nth(0).locator('button').click();
+    await expect(expanded).toHaveCount(2);
+
+    await accordion.evaluate(node =>
+      node.setAttribute('expand-mode', 'single')
+    );
+    await expect(expanded).toHaveCount(1);
+    await expect(items.nth(1)).toHaveAttribute('expanded', '');
+    await expect(items.nth(1)).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  test('should keep the first expanded item when none was opened by the user', async ({
+    page
+  }) => {
+    await page.goto('/iframe.html?id=components-accordion--default');
+
+    const expanded = page.locator('jp-accordion-item[expanded]');
+    await expect(expanded).toHaveCount(2);
+    const id = (await expanded.first().getAttribute('id')) as string;
+
+    await page
+      .locator('jp-accordion')
+      .evaluate(node => node.setAttribute('expand-mode', 'single'));
+    await expect(expanded).toHaveCount(1);
+    await expect(expanded).toHaveAttribute('id', id);
+  });
+
+  test('should allow closing the item when switching to multi mode', async ({
+    page
+  }) => {
+    await page.goto('/iframe.html?id=components-accordion--single-expand-mode');
+
+    const first = page.locator('jp-accordion-item').first();
+    await expect(first).toHaveAttribute('aria-disabled', 'true');
+
+    await page
+      .locator('jp-accordion')
+      .evaluate(node => node.setAttribute('expand-mode', 'multi'));
+    await expect(first).not.toHaveAttribute('aria-disabled');
+    await expect(first).toHaveAttribute('expanded', '');
+    await first.locator('button').click();
+    await expect(first).not.toHaveAttribute('expanded');
+  });
 });

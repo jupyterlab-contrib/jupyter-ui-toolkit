@@ -2,7 +2,7 @@
 // Copyright (c) Microsoft Corporation.
 // Distributed under the terms of the Modified BSD License.
 
-import { html, LitElement } from 'lit';
+import { html, LitElement, PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { AccordionItem } from '../accordion-item/index.js';
 import { accordionStyles as styles } from './accordion.styles.js';
@@ -75,6 +75,8 @@ class JupyterAccordion extends LitElement {
 
   private _activeItemIndex = 0;
   private _accordionIds: (string | null)[] = [];
+  // The items opened by the user, the last opened one at the end.
+  private _openedItems: AccordionItem[] = [];
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -97,6 +99,44 @@ class JupyterAccordion extends LitElement {
         part="item"
         @slotchange=${this._handleSlotChange}
       ></slot>`;
+  }
+
+  protected updated(changedProperties: PropertyValues<this>): void {
+    super.updated(changedProperties);
+    // The initial mode is handled when the items are slotted.
+    if (changedProperties.get('expandmode') !== undefined) {
+      this._handleExpandModeChange();
+    }
+  }
+
+  /**
+   * Update the items when the mode changes: switching to the single mode only
+   * keeps the last opened item expanded.
+   */
+  private _handleExpandModeChange(): void {
+    this.accordionItems.forEach(item => {
+      if (!item.hasAttribute('disabled')) {
+        item.removeAttribute('aria-disabled');
+      }
+    });
+    if (!this._isSingleExpandMode()) {
+      return;
+    }
+    const lastOpened = this._openedItems
+      .filter(item => item.expanded && this.accordionItems.includes(item))
+      .pop();
+    const expandedItem = lastOpened ?? this._findExpandedItem();
+    if (!expandedItem) {
+      return;
+    }
+    this.accordionItems.forEach(item => {
+      if (item instanceof AccordionItem) {
+        item.expanded = item === expandedItem;
+      }
+    });
+    expandedItem.setAttribute('aria-disabled', 'true');
+    this._activeItemIndex = this.accordionItems.indexOf(expandedItem);
+    this.activeid = expandedItem.getAttribute('id');
   }
 
   private _handleSlotChange(): void {
@@ -169,6 +209,12 @@ class JupyterAccordion extends LitElement {
           item.removeAttribute('aria-disabled');
         }
       });
+    }
+    this._openedItems = this._openedItems.filter(
+      item => item !== selectedItem && item.expanded
+    );
+    if (selectedItem.expanded) {
+      this._openedItems.push(selectedItem);
     }
     this._activeItemIndex = this.accordionItems.indexOf(selectedItem);
     this.dispatchEvent(
