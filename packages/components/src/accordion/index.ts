@@ -79,8 +79,9 @@ class JupyterAccordion extends LitElement {
   connectedCallback(): void {
     super.connectedCallback();
     // On reconnection, the slot assignment does not change, so `slotchange`
-    // is not fired: restore the listeners removed in `disconnectedCallback`.
-    this._setItems();
+    // is not fired: restore the listeners removed in `disconnectedCallback`,
+    // without changing the state of the items.
+    this._addItemListeners(this.accordionItems);
   }
 
   disconnectedCallback(): void {
@@ -115,7 +116,6 @@ class JupyterAccordion extends LitElement {
     this._accordionIds = this._getItemIds();
     this.accordionItems.forEach((item, index) => {
       if (item instanceof AccordionItem) {
-        item.addEventListener('change', this._activeItemChange);
         if (this._isSingleExpandMode()) {
           item.expanded = this._activeItemIndex === index;
         }
@@ -126,13 +126,22 @@ class JupyterAccordion extends LitElement {
         typeof itemId !== 'string' ? `accordion-${index + 1}` : itemId
       );
       this.activeid = this._accordionIds[this._activeItemIndex];
-      item.addEventListener('keydown', this._handleItemKeyDown);
-      item.addEventListener('focus', this._handleItemFocus);
     });
+    this._addItemListeners(this.accordionItems);
     if (this._isSingleExpandMode()) {
       const expandedItem = this._findExpandedItem() ?? this.accordionItems[0];
       expandedItem.setAttribute('aria-disabled', 'true');
     }
+  }
+
+  private _addItemListeners(items: HTMLElement[]): void {
+    items.forEach(item => {
+      if (item instanceof AccordionItem) {
+        item.addEventListener('change', this._activeItemChange);
+      }
+      item.addEventListener('keydown', this._handleItemKeyDown);
+      item.addEventListener('focus', this._handleItemFocus);
+    });
   }
 
   private _removeItemListeners(items: HTMLElement[]): void {

@@ -105,4 +105,29 @@ test.describe('Accordion behavior', () => {
     await expect(page.locator('jp-accordion-item[expanded]')).toHaveCount(1);
     await expect(items.nth(1)).toHaveAttribute('expanded', '');
   });
+
+  test('should keep the state of the items when reattached', async ({
+    page
+  }) => {
+    await page.goto('/iframe.html?id=components-accordion--single-expand-mode');
+
+    const accordion = page.locator('jp-accordion');
+    const items = page.locator('jp-accordion-item');
+    await expect(items.first()).toHaveAttribute('expanded', '');
+
+    // Focus another item without expanding it.
+    await items.nth(1).locator('button').focus();
+    await accordion.evaluate(async node => {
+      const parent = node.parentElement as HTMLElement;
+      node.remove();
+      parent.appendChild(node);
+      // Wait for the items to be updated.
+      await new Promise(resolve => requestAnimationFrame(resolve));
+    });
+
+    await expect(page.locator('jp-accordion-item[expanded]')).toHaveCount(1);
+    await expect(items.first()).toHaveAttribute('expanded', '');
+    await expect(items.first()).toHaveAttribute('aria-disabled', 'true');
+    await expect(items.nth(1)).not.toHaveAttribute('aria-disabled');
+  });
 });
