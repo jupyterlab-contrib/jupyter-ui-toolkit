@@ -253,6 +253,16 @@ const plugin: JupyterFrontEndPlugin<void> = {
     const switch_ = widget.node.querySelector('jp-switch');
     switch_?.addEventListener('change', changeListener('Switch'));
 
+    const accordion = widget.node.querySelector('jp-accordion');
+    widget.node
+      .querySelector('#accordion-mode')
+      ?.addEventListener('change', event => {
+        accordion?.setAttribute(
+          'expand-mode',
+          (event.target as any).checked ? 'single' : 'multi'
+        );
+      });
+
     const tooltip = widget.node.querySelector('jp-tooltip');
     tooltip?.addEventListener('dismiss', eventListener('Tooltip'));
 
@@ -315,6 +325,7 @@ function Artwork(props: { dataRef: React.Ref<WebDataGrid> }): JSX.Element {
   // The dialog is only rendered when open, as the `hidden` property is set by
   // the React wrapper after the first rendering.
   const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [singleExpand, setSingleExpand] = React.useState(true);
 
   const onEvent = (event: any) => {
     console.log(event);
@@ -530,7 +541,13 @@ function Artwork(props: { dataRef: React.Ref<WebDataGrid> }): JSX.Element {
           <Checkbox>Choice 2</Checkbox>
         </Toolbar>
 
-        <Accordion {...{ 'expand-mode': 'single' }}>
+        <Switch
+          checked={singleExpand}
+          onChange={(event: any) => setSingleExpand(event.target.checked)}
+        >
+          Accordion single expand mode
+        </Switch>
+        <Accordion expandMode={singleExpand ? 'single' : 'multi'}>
           <AccordionItem expanded>
             <span slot="heading">Panel one</span>
             Panel one content
@@ -765,6 +782,7 @@ function createNode(): HTMLElement {
         <jp-checkbox>Choice 2</jp-checkbox>
       </jp-toolbar>
 
+      <jp-switch id="accordion-mode" checked>Accordion single expand mode</jp-switch>
       <jp-accordion expand-mode="single">
           <jp-accordion-item expanded>
               <span slot="heading">Panel one</span>

@@ -2,15 +2,7 @@
 // Copyright (c) Microsoft Corporation.
 // Distributed under the terms of the Modified BSD License.
 
-import { css, ElementStyles } from '@microsoft/fast-element';
-import {
-  AccordionItemOptions,
-  display,
-  focusVisible,
-  forcedColorsStylesheetBehavior,
-  FoundationElementTemplate
-} from '@microsoft/fast-foundation';
-import { SystemColors } from '@microsoft/fast-web-utilities';
+import { css } from 'lit';
 import {
   accentFillFocus,
   bodyFont,
@@ -24,138 +16,138 @@ import {
   typeRampMinus1FontSize,
   typeRampMinus1LineHeight
 } from '../design-tokens.js';
-import { heightNumber } from '../styles/size.js';
+import { heightNumber } from '../styles-lit/index.js';
+import { cssToken as t } from '../utilities/lit/index.js';
 
 /**
  * Styles for AccordionItem
  * @public
  */
-export const accordionItemStyles: FoundationElementTemplate<
-  ElementStyles,
-  AccordionItemOptions
-> = (context, definition) =>
-  css`
-    ${display('flex')} :host {
-      box-sizing: border-box;
-      font-family: ${bodyFont};
-      flex-direction: column;
-      font-size: ${typeRampMinus1FontSize};
-      line-height: ${typeRampMinus1LineHeight};
-      border-bottom: calc(${strokeWidth} * 1px) solid
-        ${neutralStrokeDividerRest};
-    }
+export const accordionItemStyles = css`
+  :host([hidden]) {
+    display: none !important;
+  }
 
-    .region {
-      display: none;
-      padding: calc((6 + (${designUnit} * 2 * ${density})) * 1px);
-    }
+  :host {
+    display: flex;
+    box-sizing: border-box;
+    font-family: ${t(bodyFont)};
+    flex-direction: column;
+    font-size: ${t(typeRampMinus1FontSize)};
+    line-height: ${t(typeRampMinus1LineHeight)};
+    border-bottom: calc(${t(strokeWidth)} * 1px) solid
+      ${t(neutralStrokeDividerRest)};
+  }
 
-    div.heading {
-      display: grid;
-      position: relative;
-      grid-template-columns: calc(${heightNumber} * 1px) auto 1fr auto;
-      color: ${neutralForegroundRest};
-    }
+  .region {
+    display: none;
+    padding: calc((6 + (${t(designUnit)} * 2 * ${t(density)})) * 1px);
+  }
 
-    .button {
-      appearance: none;
-      border: none;
-      background: none;
-      grid-column: 3;
-      outline: none;
-      padding: 0 calc((6 + (${designUnit} * 2 * ${density})) * 1px);
-      text-align: left;
-      height: calc(${heightNumber} * 1px);
-      color: currentcolor;
-      cursor: pointer;
-      font-family: inherit;
-    }
+  div.heading {
+    display: grid;
+    position: relative;
+    grid-template-columns: calc(${heightNumber} * 1px) auto 1fr auto;
+    color: ${t(neutralForegroundRest)};
+  }
 
-    .button:hover {
-      color: currentcolor;
-    }
+  .button {
+    appearance: none;
+    border: none;
+    background: none;
+    grid-column: 3;
+    outline: none;
+    padding: 0 calc((6 + (${t(designUnit)} * 2 * ${t(density)})) * 1px);
+    text-align: left;
+    height: calc(${heightNumber} * 1px);
+    color: currentcolor;
+    cursor: pointer;
+    font-family: inherit;
+  }
 
-    .button:active {
-      color: currentcolor;
-    }
+  .button:hover {
+    color: currentcolor;
+  }
 
-    .button::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      cursor: pointer;
-    }
+  .button:active {
+    color: currentcolor;
+  }
 
-    /* prettier-ignore */
-    .button:${focusVisible}::before {
-      outline: none;
-      border: calc(${focusStrokeWidth} * 1px) solid ${accentFillFocus};
-      border-radius: calc(${controlCornerRadius} * 1px);
-    }
+  .button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    cursor: pointer;
+  }
 
-    :host([expanded]) .region {
-      display: block;
-    }
+  .button:focus-visible::before {
+    outline: none;
+    border: calc(${t(focusStrokeWidth)} * 1px) solid ${t(accentFillFocus)};
+    border-radius: calc(${t(controlCornerRadius)} * 1px);
+  }
 
-    .icon {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      grid-column: 1;
-      grid-row: 1;
-      pointer-events: none;
-      position: relative;
-    }
+  :host([expanded]) .region {
+    display: block;
+  }
 
-    slot[name='expanded-icon'],
-    slot[name='collapsed-icon'] {
-      fill: currentcolor;
-    }
+  .icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    grid-column: 1;
+    grid-row: 1;
+    pointer-events: none;
+    position: relative;
+  }
 
-    slot[name='collapsed-icon'] {
-      display: flex;
-    }
+  slot[name='expanded-icon'],
+  slot[name='collapsed-icon'] {
+    fill: currentcolor;
+  }
 
-    :host([expanded]) slot[name='collapsed-icon'] {
-      display: none;
-    }
+  slot[name='collapsed-icon'] {
+    display: flex;
+  }
 
-    slot[name='expanded-icon'] {
-      display: none;
-    }
+  :host([expanded]) slot[name='collapsed-icon'] {
+    display: none;
+  }
 
+  slot[name='expanded-icon'] {
+    display: none;
+  }
+
+  :host([expanded]) slot[name='expanded-icon'] {
+    display: flex;
+  }
+
+  .start {
+    display: flex;
+    align-items: center;
+    padding-inline-start: calc(${t(designUnit)} * 1px);
+    justify-content: center;
+    grid-column: 2;
+    position: relative;
+  }
+
+  .end {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    grid-column: 4;
+    position: relative;
+  }
+
+  @media (forced-colors: active) {
+    .button:focus-visible::before {
+      border-color: Highlight;
+    }
+    :host slot[name='collapsed-icon'],
     :host([expanded]) slot[name='expanded-icon'] {
-      display: flex;
+      fill: ButtonText;
     }
-
-    .start {
-      display: flex;
-      align-items: center;
-      padding-inline-start: calc(${designUnit} * 1px);
-      justify-content: center;
-      grid-column: 2;
-      position: relative;
-    }
-
-    .end {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      grid-column: 4;
-      position: relative;
-    }
-  `.withBehaviors(
-    forcedColorsStylesheetBehavior(css`
-      /* prettier-ignore */
-      .button:${focusVisible}::before {
-          border-color: ${SystemColors.Highlight};
-        }
-      :host slot[name='collapsed-icon'],
-      :host([expanded]) slot[name='expanded-icon'] {
-        fill: ${SystemColors.ButtonText};
-      }
-    `)
-  );
+  }
+`;
