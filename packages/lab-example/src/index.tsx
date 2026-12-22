@@ -204,8 +204,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
       item.addEventListener('expanded-change', eventListener('Tree Item'));
     });
 
-    const dataRef = React.createRef<WebDataGrid>();
-    const reactWidget = ReactWidget.create(<Artwork dataRef={dataRef} />);
+    const reactWidget = ReactWidget.create(<Artwork />);
     reactWidget.addClass('jp-Artwork');
     reactWidget.id = 'artwork-react-ui-components';
     reactWidget.title.label = 'React Toolkit Gallery';
@@ -219,9 +218,6 @@ const plugin: JupyterFrontEndPlugin<void> = {
         widget.node.querySelector('#basic-grid');
       if (dataGrid?.isConnected) {
         dataGrid.rowsData = TABLE_DATA;
-        if (dataRef.current) {
-          dataRef.current.rowsData = TABLE_DATA;
-        }
       }
 
       // Demo Model-View
@@ -247,7 +243,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
   }
 };
 
-function Artwork(props: { dataRef: React.Ref<WebDataGrid> }): JSX.Element {
+function Artwork(): JSX.Element {
   const [tooltipAnchor, setTooltipAnchor] = React.useState<HTMLElement | null>(
     null
   );
@@ -452,7 +448,7 @@ function Artwork(props: { dataRef: React.Ref<WebDataGrid> }): JSX.Element {
         </Accordion>
 
         <DataGrid
-          ref={props.dataRef}
+          rowsData={TABLE_DATA}
           generate-header="sticky"
           aria-label="With Sticky Header"
         ></DataGrid>
