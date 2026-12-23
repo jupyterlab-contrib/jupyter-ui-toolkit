@@ -22,7 +22,29 @@ function renameClassElement() {
   };
 }
 
-const plugins = [renameClassElement()];
+/**
+ * Custom element manifest plugin to convert to text the
+ * `@deprecated` comments with an inline tag such as `{@link}`.
+ * The analyzer keeps them as TypeScript nodes, which cannot be
+ * written to the manifest.
+ */
+function stringifyDeprecated() {
+  return {
+    name: 'stringify-deprecated-plugin',
+    moduleLinkPhase({ ts, moduleDoc }) {
+      const visit = item => {
+        if (Array.isArray(item.deprecated)) {
+          item.deprecated = ts.getTextOfJSDocComment(item.deprecated);
+        }
+        item.members?.forEach(visit);
+        item.attributes?.forEach(visit);
+      };
+      moduleDoc.declarations?.forEach(visit);
+    }
+  };
+}
+
+const plugins = [renameClassElement(), stringifyDeprecated()];
 
 if (process.env.BUILD_REACT) {
   plugins.push(
