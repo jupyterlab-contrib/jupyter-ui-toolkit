@@ -144,7 +144,12 @@ class JupyterTabs extends LitElement {
         class=${ifDefined(this._hasStart ? 'start' : undefined)}
         ><slot name="start" @slotchange=${this._handleStartChange}></slot
       ></span>
-      <div class="tablist" part="tablist" role="tablist">
+      <div
+        class="tablist"
+        part="tablist"
+        role="tablist"
+        aria-orientation=${this._isHorizontal() ? 'horizontal' : 'vertical'}
+      >
         <slot
           class="tab"
           name="tab"
@@ -202,8 +207,7 @@ class JupyterTabs extends LitElement {
   }
 
   /**
-   * Update the tabs and the panels from the active id; the first tab is
-   * activated if there is no matching tab.
+   * Update the tabs and the panels from the active id.
    */
   private _updateTabs(): void {
     if (this.tabs.length === 0) {
@@ -211,10 +215,7 @@ class JupyterTabs extends LitElement {
     }
     setMissingIds(this.tabs, 'jp-tab');
     setMissingIds(this.tabpanels, 'jp-tab-panel');
-    this._activeTabIndex = Math.max(
-      this.tabs.findIndex(tab => tab.id === this.activeid),
-      0
-    );
+    this._activeTabIndex = this._findActiveTabIndex();
 
     const isHorizontal = this._isHorizontal();
     this.tabs.forEach((tab, index) => {
@@ -234,6 +235,18 @@ class JupyterTabs extends LitElement {
       setOptionalAttribute(panel, 'aria-labelledby', this.tabs[index]?.id);
       panel.toggleAttribute('hidden', index !== this._activeTabIndex);
     });
+  }
+
+  /**
+   * Get the index of the tab matching the active id. If it is missing, disabled
+   * or hidden, fall back to the first focusable tab, for the tabs to be
+   * reachable with the keyboard; or to the first tab if none is focusable.
+   */
+  private _findActiveTabIndex(): number {
+    const index = this.tabs.findIndex(
+      tab => tab.id === this.activeid && isFocusable(tab)
+    );
+    return index !== -1 ? index : Math.max(this.tabs.findIndex(isFocusable), 0);
   }
 
   /**

@@ -184,6 +184,55 @@ test.describe('Tabs behavior', () => {
     await expectActive(page, 2);
   });
 
+  test('should expose the orientation of the tablist', async ({ page }) => {
+    const tablist = page.locator('jp-tabs [role="tablist"]');
+    await expect(tablist).toHaveAttribute('aria-orientation', 'horizontal');
+    await page
+      .locator('jp-tabs')
+      .evaluate(node => node.setAttribute('orientation', 'vertical'));
+    await expect(tablist).toHaveAttribute('aria-orientation', 'vertical');
+  });
+
+  for (const attribute of ['disabled', 'hidden']) {
+    test(`should activate the first available tab if the first one is ${attribute}`, async ({
+      page
+    }) => {
+      await page.evaluate(attribute => {
+        document.body.innerHTML = `<button id="before">Before</button>
+        <jp-tabs>
+          <jp-tab ${attribute}>One</jp-tab><jp-tab>Two</jp-tab>
+          <jp-tab-panel>One</jp-tab-panel><jp-tab-panel>Two</jp-tab-panel>
+        </jp-tabs>`;
+      }, attribute);
+      await expectActive(page, 1);
+
+      // The tabs can be reached with the keyboard.
+      await page.locator('#before').focus();
+      await page.keyboard.press('Tab');
+      await expect(page.locator('jp-tab').nth(1)).toBeFocused();
+    });
+  }
+
+  test('should not activate a disabled tab with the active id', async ({
+    page
+  }) => {
+    await page
+      .locator('jp-tab')
+      .nth(1)
+      .evaluate(node => ((node as any).disabled = true));
+    await expect(page.locator('jp-tab').nth(1)).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+    await page.locator('jp-tabs').evaluate(node => {
+      (window as any).changeCount = 0;
+      node.addEventListener('change', () => (window as any).changeCount++);
+      (node as any).activeid = 'TabTwo';
+    });
+    await expectActive(page, 0);
+    expect(await page.evaluate(() => (window as any).changeCount)).toBe(0);
+  });
+
   test('should align the indicator with the active tab', async ({ page }) => {
     const box = async (selector: string) =>
       (await page.locator(selector).boundingBox()) ?? { x: NaN, y: NaN };
