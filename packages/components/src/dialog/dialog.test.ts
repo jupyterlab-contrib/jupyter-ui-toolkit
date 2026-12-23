@@ -109,6 +109,66 @@ test.describe('Dialog behavior', () => {
       'outside'
     );
   });
+
+  test('should trap the focus and handle Escape after being reattached', async ({
+    page
+  }) => {
+    const dialog = page.locator('jp-dialog');
+    await dialog.evaluate(node => {
+      (window as any).dismissed = 0;
+      node.addEventListener('dismiss', () => (window as any).dismissed++);
+      const outside = document.createElement('button');
+      outside.id = 'outside';
+      document.body.appendChild(outside);
+
+      const parent = node.parentElement as HTMLElement;
+      node.remove();
+      // The listeners on the document must be removed while detached.
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      (window as any).dismissedWhileDetached = (window as any).dismissed;
+      parent.appendChild(node);
+    });
+    expect(
+      await page.evaluate(() => (window as any).dismissedWhileDetached)
+    ).toBe(0);
+
+    const focusedText = () =>
+      page.evaluate(() => document.activeElement?.textContent);
+    await expect.poll(focusedText).toEqual('Cancel');
+    // Focusing outside of the dialog brings the focus back to it.
+    await page.locator('#outside').focus();
+    await expect.poll(focusedText).toEqual('Cancel');
+
+    await page.keyboard.press('Escape');
+    expect(await page.evaluate(() => (window as any).dismissed)).toBe(1);
+  });
+
+  test('should stay hidden when reattached', async ({ page }) => {
+    const dialog = page.locator('jp-dialog');
+    await dialog.evaluate(async node => {
+      const outside = document.createElement('button');
+      outside.id = 'outside';
+      document.body.appendChild(outside);
+
+      (node as any).hide();
+      await (node as any).updateComplete;
+      const parent = node.parentElement as HTMLElement;
+      node.remove();
+      parent.appendChild(node);
+    });
+
+    await expect(dialog).toHaveAttribute('hidden', '');
+    await expect(dialog.locator('[role="dialog"]')).toBeHidden();
+    // The focus is not trapped by the hidden dialog.
+    await page.locator('#outside').focus();
+    await expect(page.locator('#outside')).toBeFocused();
+
+    await dialog.evaluate(node => (node as any).show());
+    await expect(dialog.locator('[role="dialog"]')).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => document.activeElement?.textContent))
+      .toEqual('Cancel');
+  });
 });
 
 test('should trap the focus between Lit components', async ({ page }) => {
