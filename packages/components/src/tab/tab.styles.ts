@@ -2,15 +2,7 @@
 // Copyright (c) Microsoft Corporation.
 // Distributed under the terms of the Modified BSD License.
 
-import { css, ElementStyles } from '@microsoft/fast-element';
-import {
-  disabledCursor,
-  display,
-  focusVisible,
-  forcedColorsStylesheetBehavior,
-  FoundationElementTemplate
-} from '@microsoft/fast-foundation';
-import { SystemColors } from '@microsoft/fast-web-utilities';
+import { css } from 'lit';
 import {
   accentFillFocus,
   bodyFont,
@@ -28,134 +20,133 @@ import {
   typeRampBaseFontSize,
   typeRampBaseLineHeight
 } from '../design-tokens.js';
-import { heightNumber } from '../styles/size.js';
+import { heightNumber } from '../styles-lit/index.js';
+import { cssToken as t } from '../utilities/lit/index.js';
 
 /**
  * Styles for Tab
  * @public
  */
-export const tabStyles: FoundationElementTemplate<ElementStyles> = (
-  context,
-  definition
-) =>
-  css`
-    ${display('inline-flex')} :host {
-      box-sizing: border-box;
-      font-family: ${bodyFont};
-      font-size: ${typeRampBaseFontSize};
-      line-height: ${typeRampBaseLineHeight};
-      height: calc(${heightNumber} * 1px);
-      padding: calc(${designUnit} * 5px) calc(${designUnit} * 4px);
-      color: ${neutralForegroundHint};
+export const tabStyles = css`
+  :host([hidden]) {
+    display: none !important;
+  }
+
+  :host {
+    display: inline-flex;
+    box-sizing: border-box;
+    font-family: ${t(bodyFont)};
+    font-size: ${t(typeRampBaseFontSize)};
+    line-height: ${t(typeRampBaseLineHeight)};
+    height: calc(${heightNumber} * 1px);
+    padding: calc(${t(designUnit)} * 5px) calc(${t(designUnit)} * 4px);
+    color: ${t(neutralForegroundHint)};
+    fill: currentcolor;
+    border-radius: 0 0 calc(${t(controlCornerRadius)} * 1px)
+      calc(${t(controlCornerRadius)} * 1px);
+    border: calc(${t(strokeWidth)} * 1px) solid transparent;
+    align-items: center;
+    justify-content: center;
+    grid-row: 2;
+    cursor: pointer;
+  }
+
+  :host(:hover) {
+    color: ${t(neutralForegroundRest)};
+    fill: currentcolor;
+  }
+
+  :host(:active) {
+    color: ${t(neutralForegroundRest)};
+    fill: currentcolor;
+  }
+
+  :host([disabled]) {
+    cursor: not-allowed;
+    opacity: ${t(disabledOpacity)};
+  }
+
+  :host([disabled]:hover) {
+    color: ${t(neutralForegroundHint)};
+    background: ${t(neutralFillStealthRest)};
+  }
+
+  :host([aria-selected='true']) {
+    background: ${t(neutralFillRest)};
+    color: ${t(neutralForegroundRest)};
+    fill: currentcolor;
+  }
+
+  :host([aria-selected='true']:hover) {
+    background: ${t(neutralFillHover)};
+    color: ${t(neutralForegroundRest)};
+    fill: currentcolor;
+  }
+
+  :host([aria-selected='true']:active) {
+    background: ${t(neutralFillActive)};
+    color: ${t(neutralForegroundRest)};
+    fill: currentcolor;
+  }
+
+  :host(:focus-visible) {
+    outline: none;
+    border-color: ${t(accentFillFocus)};
+    box-shadow: 0 0 0 calc((${t(focusStrokeWidth)} - ${t(strokeWidth)}) * 1px)
+      ${t(accentFillFocus)};
+  }
+
+  :host(:focus) {
+    outline: none;
+  }
+
+  :host(.vertical) {
+    justify-content: end;
+    grid-column: 2;
+    border-bottom-left-radius: 0;
+    border-top-right-radius: calc(${t(controlCornerRadius)} * 1px);
+  }
+
+  :host(.vertical[aria-selected='true']) {
+    z-index: 2;
+  }
+
+  :host(.vertical:hover) {
+    color: ${t(neutralForegroundRest)};
+  }
+
+  :host(.vertical:active) {
+    color: ${t(neutralForegroundRest)};
+  }
+
+  @media (forced-colors: active) {
+    :host {
+      forced-color-adjust: none;
+      border-color: transparent;
+      color: ButtonText;
       fill: currentcolor;
-      border-radius: 0 0 calc(${controlCornerRadius} * 1px)
-        calc(${controlCornerRadius} * 1px);
-      border: calc(${strokeWidth} * 1px) solid transparent;
-      align-items: center;
-      justify-content: center;
-      grid-row: 2;
-      cursor: pointer;
     }
-
-    :host(:hover) {
-      color: ${neutralForegroundRest};
-      fill: currentcolor;
-    }
-
-    :host(:active) {
-      color: ${neutralForegroundRest};
-      fill: currentcolor;
-    }
-
-    :host([disabled]) {
-      cursor: ${disabledCursor};
-      opacity: ${disabledOpacity};
-    }
-
-    :host([disabled]:hover) {
-      color: ${neutralForegroundHint};
-      background: ${neutralFillStealthRest};
-    }
-
-    :host([aria-selected='true']) {
-      background: ${neutralFillRest};
-      color: ${neutralForegroundRest};
-      fill: currentcolor;
-    }
-
+    :host(:hover),
+    :host(.vertical:hover),
     :host([aria-selected='true']:hover) {
-      background: ${neutralFillHover};
-      color: ${neutralForegroundRest};
+      background: Highlight;
+      color: HighlightText;
       fill: currentcolor;
     }
-
-    :host([aria-selected='true']:active) {
-      background: ${neutralFillActive};
-      color: ${neutralForegroundRest};
+    :host([aria-selected='true']) {
+      background: HighlightText;
+      color: Highlight;
       fill: currentcolor;
     }
-
-    :host(:${focusVisible}) {
-      outline: none;
-      border-color: ${accentFillFocus};
-      box-shadow: 0 0 0 calc((${focusStrokeWidth} - ${strokeWidth}) * 1px)
-        ${accentFillFocus};
+    :host(:focus-visible) {
+      border-color: ButtonText;
+      box-shadow: none;
     }
-
-    :host(:focus) {
-      outline: none;
+    :host([disabled]),
+    :host([disabled]:hover) {
+      opacity: 1;
+      color: GrayText;
+      background: ButtonFace;
     }
-
-    :host(.vertical) {
-      justify-content: end;
-      grid-column: 2;
-      border-bottom-left-radius: 0;
-      border-top-right-radius: calc(${controlCornerRadius} * 1px);
-    }
-
-    :host(.vertical[aria-selected='true']) {
-      z-index: 2;
-    }
-
-    :host(.vertical:hover) {
-      color: ${neutralForegroundRest};
-    }
-
-    :host(.vertical:active) {
-      color: ${neutralForegroundRest};
-    }
-
-    :host(.vertical:hover[aria-selected='true']) {
-    }
-  `.withBehaviors(
-    forcedColorsStylesheetBehavior(css`
-      :host {
-        forced-color-adjust: none;
-        border-color: transparent;
-        color: ${SystemColors.ButtonText};
-        fill: currentcolor;
-      }
-      :host(:hover),
-      :host(.vertical:hover),
-      :host([aria-selected='true']:hover) {
-        background: ${SystemColors.Highlight};
-        color: ${SystemColors.HighlightText};
-        fill: currentcolor;
-      }
-      :host([aria-selected='true']) {
-        background: ${SystemColors.HighlightText};
-        color: ${SystemColors.Highlight};
-        fill: currentcolor;
-      }
-      :host(:${focusVisible}) {
-        border-color: ${SystemColors.ButtonText};
-        box-shadow: none;
-      }
-      :host([disabled]),
-      :host([disabled]:hover) {
-        opacity: 1;
-        color: ${SystemColors.GrayText};
-        background: ${SystemColors.ButtonFace};
-      }
-    `)
-  );
+  }
+`;
