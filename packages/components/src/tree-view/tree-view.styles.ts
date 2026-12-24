@@ -20,8 +20,4 @@ export const treeViewStyles = css`
     min-width: fit-content;
     font-size: 0;
   }
-
-  :host(:focus-visible) {
-    outline: none;
-  }
 `;

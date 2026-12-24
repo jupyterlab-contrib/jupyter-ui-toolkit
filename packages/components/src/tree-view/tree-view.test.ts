@@ -281,4 +281,85 @@ test.describe('Tree view behavior', () => {
     await expect(item).toHaveAttribute('aria-disabled', 'false');
     await expect(page.locator('#a1')).toBeHidden();
   });
+
+  test('should keep the classes set by the user', async ({ page }) => {
+    await page.evaluate(() => {
+      document.body.innerHTML = `<jp-tree-view>
+        <jp-tree-item id="a" class="mine nested">A</jp-tree-item>
+        <jp-tree-item id="b">B</jp-tree-item>
+      </jp-tree-view>`;
+    });
+    await page.locator('#a').click();
+    await expect(page.locator('#a')).toHaveClass('mine nested selected');
+    await page.locator('#b').click();
+    await expect(page.locator('#a')).toHaveClass('mine nested');
+    await expect(page.locator('#b')).toHaveClass('selected');
+  });
+
+  test('should follow the selection changed when detached', async ({
+    page
+  }) => {
+    await page.locator('#a').click();
+    await expectSelected(page, 'a');
+    await page.locator('jp-tree-view').evaluate(node => {
+      const parent = node.parentElement as HTMLElement;
+      node.remove();
+      (node.querySelector('#a') as any).selected = false;
+      (node.querySelector('#a2') as any).selected = true;
+      parent.appendChild(node);
+    });
+    await expectSelected(page, 'a2');
+    await page.locator('#c').click();
+    await expectSelected(page, 'c');
+  });
+
+  test('should display the focus on an empty tree', async ({ page }) => {
+    await page.evaluate(() => {
+      document.body.innerHTML = `<button id="before">Before</button>
+      <jp-tree-view></jp-tree-view>`;
+    });
+    await page.locator('#before').focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('jp-tree-view')).toBeFocused();
+    await expect(page.locator('jp-tree-view')).not.toHaveCSS(
+      'outline-style',
+      'none'
+    );
+  });
+
+  test('should follow the dir attribute', async ({ page }) => {
+    await page.evaluate(() => {
+      document.body.innerHTML = `<div dir="rtl">
+        <jp-tree-view>
+          <jp-tree-item id="a">A
+            <jp-tree-item id="a1">A1
+              <jp-tree-item>A1x</jp-tree-item>
+            </jp-tree-item>
+          </jp-tree-item>
+        </jp-tree-view>
+      </div>`;
+      // Display the child items, without rotating the glyph.
+      (document.querySelector('#a') as any).renderCollapsedChildren = true;
+    });
+    await expect(page.locator('#a1')).toBeVisible();
+
+    for (const id of ['a', 'a1']) {
+      await expect(
+        page.locator(`#${id} > .positioning-region .expand-collapse-glyph`)
+      ).toHaveCSS('transform', 'matrix(-1, 0, 0, -1, 0, 0)');
+      // The button is on the right of the label.
+      const isButtonAfter = await page.locator(`#${id}`).evaluate(node => {
+        const range = document.createRange();
+        range.selectNode(node.firstChild as Node);
+        const button = node.shadowRoot?.querySelector(
+          '.expand-collapse-button'
+        ) as Element;
+        return (
+          button.getBoundingClientRect().left >
+          range.getBoundingClientRect().left
+        );
+      });
+      expect(isButtonAfter).toBe(true);
+    }
+  });
 });

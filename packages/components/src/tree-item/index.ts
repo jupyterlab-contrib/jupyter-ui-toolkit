@@ -156,6 +156,12 @@ class JupyterTreeItem extends LitElement {
    */
   private _isReady = false;
 
+  /**
+   * The state classes added by the component, to not remove the ones set by the
+   * user (e.g. JupyterLab sets `nested` on the items of flat trees).
+   */
+  private _ownClasses = new Set<string>();
+
   constructor() {
     super();
     this.addEventListener('focusin', () => {
@@ -240,10 +246,10 @@ class JupyterTreeItem extends LitElement {
   protected updated(changedProperties: PropertyValues<this>): void {
     super.updated(changedProperties);
     // Keep the classes on the host, as the FAST component did.
-    this.classList.toggle('expanded', this.expanded);
-    this.classList.toggle('selected', this.selected);
-    this.classList.toggle('nested', this.nested);
-    this.classList.toggle('disabled', this.disabled);
+    this._toggleClass('expanded', this.expanded);
+    this._toggleClass('selected', this.selected);
+    this._toggleClass('nested', this.nested);
+    this._toggleClass('disabled', this.disabled);
 
     if (this.childItemLength() > 0) {
       this.setAttribute('aria-expanded', `${this.expanded}`);
@@ -252,6 +258,15 @@ class JupyterTreeItem extends LitElement {
     }
     this.setAttribute('aria-selected', `${this.selected}`);
     this.setAttribute('aria-disabled', `${this.disabled}`);
+  }
+
+  private _toggleClass(name: string, isActive: boolean): void {
+    if (isActive && !this.classList.contains(name)) {
+      this.classList.add(name);
+      this._ownClasses.add(name);
+    } else if (!isActive && this._ownClasses.delete(name)) {
+      this.classList.remove(name);
+    }
   }
 
   /**

@@ -68,6 +68,12 @@ class JupyterTreeView extends LitElement {
     super.connectedCallback();
     this.setAttribute('role', 'tree');
     this.setAttribute('tabindex', '0');
+    if (this.hasUpdated) {
+      // On reconnection, `slotchange` is not fired if the slotted items did not
+      // change, but the selection may have changed without emitting events. Wait
+      // for the items to be connected.
+      queueMicrotask(() => this.setItems());
+    }
   }
 
   /**
