@@ -164,11 +164,15 @@ class JupyterTreeItem extends LitElement {
 
   constructor() {
     super();
-    this.addEventListener('focusin', () => {
-      this.setAttribute('tabindex', '0');
+    this.addEventListener('focusin', event => {
+      if (this._isOwnEvent(event)) {
+        this.setAttribute('tabindex', '0');
+      }
     });
-    this.addEventListener('focusout', () => {
-      this.setAttribute('tabindex', '-1');
+    this.addEventListener('focusout', event => {
+      if (this._isOwnEvent(event)) {
+        this.setAttribute('tabindex', '-1');
+      }
     });
   }
 
@@ -258,6 +262,14 @@ class JupyterTreeItem extends LitElement {
     }
     this.setAttribute('aria-selected', `${this.selected}`);
     this.setAttribute('aria-disabled', `${this.disabled}`);
+  }
+
+  /**
+   * Whether an event comes from the item or its content, and not from a nested
+   * item.
+   */
+  private _isOwnEvent(event: Event): boolean {
+    return (event.target as Element).closest("[role='treeitem']") === this;
   }
 
   private _toggleClass(name: string, isActive: boolean): void {

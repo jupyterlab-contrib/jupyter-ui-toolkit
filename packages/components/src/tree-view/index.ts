@@ -160,6 +160,10 @@ class JupyterTreeView extends LitElement {
     }
 
     const item = isTreeItemElement(event.target) ? event.target : null;
+    if (!item && event.target !== this) {
+      // Let the controls in the items (e.g. a button) handle their keys.
+      return;
+    }
     switch (event.key) {
       case 'Home':
       case 'End': {
@@ -172,7 +176,7 @@ class JupyterTreeView extends LitElement {
       }
       case 'ArrowLeft':
         if (item instanceof TreeItem) {
-          if (item.childItemLength() > 0 && item.expanded) {
+          if (item.childItemLength() > 0 && item.expanded && !item.disabled) {
             item.expanded = false;
           } else if (item.parentElement instanceof TreeItem) {
             TreeItem.focusItem(item.parentElement);
@@ -183,7 +187,7 @@ class JupyterTreeView extends LitElement {
         if (item instanceof TreeItem && item.childItemLength() > 0) {
           if (item.expanded) {
             this._focusNextItem(1, item);
-          } else {
+          } else if (!item.disabled) {
             item.expanded = true;
           }
         }

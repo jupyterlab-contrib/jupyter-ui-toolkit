@@ -189,6 +189,72 @@ test.describe('Tree view behavior', () => {
     await expect(page.locator('#c')).toBeFocused();
   });
 
+  test('should leave the tree with Shift+Tab from a nested item', async ({
+    page
+  }) => {
+    await button(page, 'a').click();
+    await page.locator('#a2').click();
+    await expect(page.locator('#a2')).toHaveAttribute('tabindex', '0');
+    await expect(page.locator('#a')).toHaveAttribute('tabindex', '-1');
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.locator('#before')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#a2')).toBeFocused();
+  });
+
+  test('should not expand nor collapse a disabled item with the keyboard', async ({
+    page
+  }) => {
+    const item = page.locator('#a');
+    await item.evaluate(node => ((node as any).disabled = true));
+    await item.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(item).toHaveAttribute('aria-expanded', 'false');
+    await expect(item).toBeFocused();
+
+    await item.evaluate(node => ((node as any).expanded = true));
+    await expect(page.locator('#a1')).toBeVisible();
+    await getEvents(page);
+    // The focus can still move to the nested items and back.
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#a1')).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(item).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(item).toHaveAttribute('aria-expanded', 'true');
+    expect(await getEvents(page)).toEqual([]);
+  });
+
+  test('should not handle the keys of the controls in the items', async ({
+    page
+  }) => {
+    await page.locator('#c').evaluate(node => {
+      node.insertAdjacentHTML(
+        'beforeend',
+        `<input id="input" value="text" />
+        <jp-button id="button" slot="end">Button</jp-button>`
+      );
+      (window as any).clickCount = 0;
+      node.querySelector('#button')?.addEventListener('click', event => {
+        (window as any).clickCount++;
+        event.stopPropagation();
+      });
+    });
+    await page.locator('#button').focus();
+    await page.keyboard.press('Enter');
+    await expect
+      .poll(() => page.evaluate(() => (window as any).clickCount))
+      .toBe(1);
+    // The item is not selected, as the click is handled by the button.
+    await expect(page.locator('jp-tree-item[selected]')).toHaveCount(0);
+
+    await page.locator('#input').focus();
+    await page.keyboard.press('Home');
+    await page.keyboard.type('my ');
+    await expect(page.locator('#input')).toBeFocused();
+    await expect(page.locator('#input')).toHaveValue('my text');
+  });
+
   test('should update when adding and removing nested items', async ({
     page
   }) => {
