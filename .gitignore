@@ -157,3 +157,6 @@ playwright-report/
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Packed by scripts/jupyterlab.mjs
+.jupyterlab/

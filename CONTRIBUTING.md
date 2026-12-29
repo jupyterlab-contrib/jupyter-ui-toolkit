@@ -85,6 +85,37 @@ pip install -e .
 jupyter-builder develop --overwrite .
 ```
 
+### Testing with JupyterLab
+
+The [JupyterLab Tests](https://github.com/jupyterlab-contrib/jupyter-ui-toolkit/actions/workflows/jupyterlab-ui-tests.yml)
+workflow runs the UI tests and the unit tests of JupyterLab with the toolkit of this repository,
+to find what a change of the toolkit breaks in JupyterLab before a release. It runs:
+
+- on the pushes to `lit` that change the source of the packages;
+- on demand from the Actions tab, for the branch of the toolkit that you select, for example the
+  branch of a pull request. You can also select another JupyterLab repository or branch, for
+  example a branch with the changes that JupyterLab needs.
+
+The summary of a run gives the commits under test and the results. The `jupyterlab-ui-tests-report`
+artifact contains the Playwright report, with the differences between the screenshots. For now, a
+failure of the unit tests does not fail the run, because JupyterLab cannot run them with Lit yet.
+
+To try the toolkit locally in a
+[development install of JupyterLab](https://jupyterlab.readthedocs.io/en/latest/developer/contributing.html#installing-jupyterlab):
+
+```sh
+jlpm build
+node scripts/jupyterlab.mjs use ../jupyterlab
+cd ../jupyterlab
+jlpm install
+jlpm build
+jupyter lab --dev-mode
+```
+
+The script packs the toolkit and sets the `resolutions` of JupyterLab to the tarballs. Run these
+commands again after a change in the toolkit. To go back to the released toolkit, discard the
+changes of `package.json` and `yarn.lock` in JupyterLab and run `jlpm install`.
+
 ## General Guidelines for Contributing
 
 For general documentation about contributing to Jupyter projects, see

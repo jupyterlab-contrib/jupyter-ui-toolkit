@@ -1,10 +1,26 @@
-name: JupyterLab UI Tests
+name: JupyterLab Tests
 
-# Run the JupyterLab UI tests (Galata) against the toolkit built from the
-# selected branch, to check that a change in the toolkit does not break
-# JupyterLab. Trigger it manually from the Actions tab.
+# Run the UI tests (Galata) and the unit tests (Jest) of JupyterLab with the
+# toolkit built from this repository, to find what a change of the toolkit
+# breaks in JupyterLab before a release.
 
 on:
+  push:
+    branches: [lit]
+    paths:
+      - .github/workflows/jupyterlab-ui-tests.yml
+      - packages/components/package.json
+      - packages/components/rollup.config.js
+      - packages/components/src/**
+      - packages/components/tsconfig*.json
+      - packages/react-components/**
+      - scripts/jupyterlab.mjs
+      - '!**/*.md'
+      - '!**/*.mdx'
+      - '!**/*.spec.ts'
+      - '!**/*.stories.ts'
+      - '!**/*.test.ts'
+      - '!**/*-snapshots/**'
   workflow_dispatch:
     inputs:
       jupyterlab_repository:
@@ -13,7 +29,7 @@ on:
         default: jupyterlab/jupyterlab
         type: string
       jupyterlab_ref:
-        description: JupyterLab branch, tag or commit to test
+        description: JupyterLab branch, tag or commit to test (not the toolkit branch)
         required: false
         default: main
         type: string
@@ -27,20 +43,72 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # A manual run and the run of a push do not cancel each other.
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
   PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/pw-browsers
 
 jobs:
-  pack-toolkit:
+  setup:
+    name: Select JupyterLab
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      repository: ${{ steps.jupyterlab.outputs.repository }}
+      sha: ${{ steps.jupyterlab.outputs.sha }}
+      packages: ${{ steps.packages.outputs.packages }}
+    steps:
+      - name: Find the JupyterLab commit
+        # All the jobs test the same commit, and a wrong reference fails here.
+        id: jupyterlab
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ inputs.jupyterlab_repository || 'jupyterlab/jupyterlab' }}
+          REF: ${{ inputs.jupyterlab_ref || 'main' }}
+        run: |
+          set -e
+          SHA=$(gh api "repos/${REPOSITORY}/commits/${REF}" --jq .sha)
+          echo "repository=${REPOSITORY}" >> "${GITHUB_OUTPUT}"
+          echo "sha=${SHA}" >> "${GITHUB_OUTPUT}"
+
+      - name: Checkout the JupyterLab packages
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ steps.jupyterlab.outputs.repository }}
+          ref: ${{ steps.jupyterlab.outputs.sha }}
+          sparse-checkout: packages/*/package.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: List the packages that use the toolkit
+        id: packages
+        shell: python
+        run: |
+          import json
+          import os
+          from pathlib import Path
+
+          toolkit = {"@jupyter/web-components", "@jupyter/react-components"}
+          packages = []
+          for file in sorted(Path("packages").glob("*/package.json")):
+              data = json.loads(file.read_text())
+              if toolkit & set(data.get("dependencies", {})) and "test:cov" in data.get("scripts", {}):
+                  packages.append(file.parent.name)
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"packages={json.dumps(packages)}\n")
+
+  pack:
     name: Build and pack the toolkit
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Checkout 🛎️
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node 💾
         uses: actions/setup-node@v7
@@ -62,13 +130,10 @@ jobs:
         run: jlpm workspaces foreach -tv --include @jupyter/web-components --include @jupyter/react-components run build
 
       - name: Pack Toolkit 📦
-        # `jlpm pack` replaces the `workspace:` ranges by real versions.
         run: |
           set -ex
-          mkdir -p "${GITHUB_WORKSPACE}/toolkit-tarballs"
-          jlpm workspace @jupyter/web-components pack --out "${GITHUB_WORKSPACE}/toolkit-tarballs/web-components.tgz"
-          jlpm workspace @jupyter/react-components pack --out "${GITHUB_WORKSPACE}/toolkit-tarballs/react-components.tgz"
-          ls -l "${GITHUB_WORKSPACE}/toolkit-tarballs"
+          node scripts/jupyterlab.mjs pack toolkit-tarballs
+          ls -l toolkit-tarballs
 
       - uses: actions/upload-artifact@v7
         with:
@@ -76,9 +141,9 @@ jobs:
           path: toolkit-tarballs/*.tgz
           retention-days: 7
 
-  test:
+  ui-tests:
     name: JupyterLab UI Tests (${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.shards }})
-    needs: pack-toolkit
+    needs: [setup, pack]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
@@ -112,8 +177,8 @@ jobs:
       - name: Checkout JupyterLab 🛎️
         uses: actions/checkout@v7
         with:
-          repository: ${{ inputs.jupyterlab_repository }}
-          ref: ${{ inputs.jupyterlab_ref }}
+          repository: ${{ needs.setup.outputs.repository }}
+          ref: ${{ needs.setup.outputs.sha }}
           path: jupyterlab_dev
           persist-credentials: false
 
@@ -126,6 +191,18 @@ jobs:
           path: demo
           persist-credentials: false
 
+      - name: Get demo folder
+        if: ${{ matrix.project == 'documentation' }}
+        run: echo "JUPYTERLAB_GALATA_ROOT_DIR=${PWD}" >> "${GITHUB_ENV}"
+        working-directory: demo
+
+      - name: Checkout the toolkit script
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+          path: toolkit
+          persist-credentials: false
+
       - name: Download the toolkit 📥
         uses: actions/download-artifact@v7
         with:
@@ -133,22 +210,10 @@ jobs:
           path: toolkit-tarballs
 
       - name: Use the toolkit in JupyterLab 🔗
-        # Yarn resolutions apply to every dependent package of JupyterLab,
-        # including @jupyter/react-components depending on @jupyter/web-components.
         run: |
           set -ex
-          node -e '
-            const fs = require("fs");
-            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-            pkg.resolutions = {
-              ...pkg.resolutions,
-              "@jupyter/web-components": "file:../toolkit-tarballs/web-components.tgz",
-              "@jupyter/react-components": "file:../toolkit-tarballs/react-components.tgz"
-            };
-            fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
-          '
-          git diff package.json
-        working-directory: jupyterlab_dev
+          node toolkit/scripts/jupyterlab.mjs use jupyterlab_dev toolkit-tarballs
+          git -C jupyterlab_dev diff package.json
 
       - name: Base Setup
         uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
@@ -167,7 +232,8 @@ jobs:
           set -ex
           jlpm why @jupyter/web-components
           jlpm why @jupyter/react-components
-          grep -A3 '^"@jupyter/web-components@' yarn.lock
+          grep '^"@jupyter/web-components@file:' yarn.lock
+          grep '^"@jupyter/react-components@file:' yarn.lock
         working-directory: jupyterlab_dev
 
       - name: Find out Playwright version
@@ -186,7 +252,7 @@ jobs:
           PROJECT: ${{ matrix.project }}
         run: |
           if [[ "${PROJECT}" == "documentation" ]]; then
-            JUPYTERLAB_GALATA_ROOT_DIR="${GITHUB_WORKSPACE}/demo" PYTHONWARNINGS=ignore \
+            PYTHONWARNINGS=ignore \
               jupyter lab --config jupyter_server_test_config.py --extensions-in-dev-mode --custom-css --skip-dev-build > /tmp/jupyterlab_server.log 2>&1 &
           else
             jlpm start --skip-dev-build > /tmp/jupyterlab_server.log 2>&1 &
@@ -236,17 +302,92 @@ jobs:
           if-no-files-found: ignore
           retention-days: 1
 
-  merge-reports:
-    name: Merge Test Reports
-    needs: test
-    if: ${{ !cancelled() && needs.test.result != 'skipped' }}
+  unit-tests:
+    name: JupyterLab Unit Tests (${{ matrix.package }})
+    needs: [setup, pack]
+    if: ${{ needs.setup.outputs.packages != '[]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      # Selects the Jest tests of the package in the JupyterLab scripts.
+      GROUP: js-${{ matrix.package }}
+      YARN_ENABLE_GLOBAL_CACHE: '1'
+      YARN_ENABLE_IMMUTABLE_INSTALLS: 'false'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.setup.outputs.packages) }}
+    steps:
+      - name: Checkout JupyterLab
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ needs.setup.outputs.repository }}
+          ref: ${{ needs.setup.outputs.sha }}
+          path: jupyterlab_dev
+          persist-credentials: false
+
+      - name: Checkout the toolkit script
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+          path: toolkit
+          persist-credentials: false
+
+      - name: Download the toolkit
+        uses: actions/download-artifact@v7
+        with:
+          name: toolkit-tarballs
+          path: toolkit-tarballs
+
+      - name: Use the toolkit in JupyterLab
+        run: node toolkit/scripts/jupyterlab.mjs use jupyterlab_dev toolkit-tarballs
+
+      - name: Base Setup
+        uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+        with:
+          python_package_manager: 'uv pip'
+
+      - name: Install JupyterLab
+        run: bash ./scripts/ci_install.sh
+        working-directory: jupyterlab_dev
+
+      - name: Check the toolkit in use
+        run: |
+          set -ex
+          grep '^"@jupyter/web-components@file:' yarn.lock
+          grep '^"@jupyter/react-components@file:' yarn.lock
+        working-directory: jupyterlab_dev
+
+      - name: Run Unit Tests
+        id: tests
+        # JupyterLab cannot run these tests with Lit yet: its Jest configuration
+        # does not transform `lit`, and jsdom has no `attachInternals`. Remove
+        # this line when the tests pass.
+        continue-on-error: true
+        run: bash ./scripts/ci_script.sh
+        working-directory: jupyterlab_dev
+
+      - name: Write the summary
+        env:
+          PACKAGE: ${{ matrix.package }}
+          OUTCOME: ${{ steps.tests.outcome }}
+        run: |
+          echo "JupyterLab unit tests of \`${PACKAGE}\`: ${OUTCOME}" >> "${GITHUB_STEP_SUMMARY}"
+          if [[ "${OUTCOME}" != "success" ]]; then
+            echo "::warning::The JupyterLab unit tests of ${PACKAGE} do not pass"
+          fi
+
+  report:
+    name: Report
+    needs: [setup, ui-tests]
+    if: ${{ !cancelled() && needs.ui-tests.result != 'skipped' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout JupyterLab lockfile
         uses: actions/checkout@v7
         with:
-          repository: ${{ inputs.jupyterlab_repository }}
-          ref: ${{ inputs.jupyterlab_ref }}
+          repository: ${{ needs.setup.outputs.repository }}
+          ref: ${{ needs.setup.outputs.sha }}
           sparse-checkout: yarn.lock
           sparse-checkout-cone-mode: false
           persist-credentials: false
@@ -264,14 +405,41 @@ jobs:
           merge-multiple: true
 
       - name: Merge Playwright reports
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: results.json
         run: |
           set -e
+          if [[ ! -d blob-reports ]]; then
+            echo "The UI tests made no report"
+            exit 0
+          fi
           PW_VERSION=$(grep -m1 '^"playwright@npm:' yarn.lock | sed -E 's/^"playwright@npm:([^"]+)":/\1/')
           echo "module.exports = { testDir: '.' };" > merge.config.js
-          npx "playwright@${PW_VERSION}" merge-reports --config merge.config.js --reporter html,github ./blob-reports
+          npx "playwright@${PW_VERSION}" merge-reports --config merge.config.js --reporter html,github,json ./blob-reports
 
       - name: Upload merged report
         uses: actions/upload-artifact@v7
         with:
           name: jupyterlab-ui-tests-report
           path: playwright-report
+          if-no-files-found: ignore
+
+      - name: Write the summary
+        if: ${{ !cancelled() }}
+        env:
+          TOOLKIT_SHA: ${{ github.sha }}
+          JUPYTERLAB: ${{ needs.setup.outputs.repository }}
+          JUPYTERLAB_SHA: ${{ needs.setup.outputs.sha }}
+          UI_TESTS: ${{ needs.ui-tests.result }}
+        run: |
+          {
+            echo "### JupyterLab tests with the toolkit"
+            echo
+            echo "- Toolkit: \`${TOOLKIT_SHA}\`"
+            echo "- JupyterLab: [\`${JUPYTERLAB}@${JUPYTERLAB_SHA}\`](https://github.com/${JUPYTERLAB}/commit/${JUPYTERLAB_SHA})"
+            if [[ -f results.json ]]; then
+              jq -r '.stats | "- UI tests: \(.expected) passed, \(.unexpected) failed, \(.flaky) flaky, \(.skipped) skipped"' results.json
+            else
+              echo "- UI tests: ${UI_TESTS}, without a report"
+            fi
+          } >> "${GITHUB_STEP_SUMMARY}"
