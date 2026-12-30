@@ -78,10 +78,9 @@ class JupyterSelect extends Select {
    *
    * @public
    * @remarks
+   * HTML Attribute: minimal
    *
    * @deprecated Use {@link scale} `xsmall` instead
-   *
-   * HTML Attribute: minimal
    */
   @attr({ attribute: 'minimal', mode: 'boolean' })
   public minimal: boolean;

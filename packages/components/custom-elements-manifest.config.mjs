@@ -1,4 +1,5 @@
 /* global process */
+import { litPlugin } from '@custom-elements-manifest/analyzer/src/features/framework-plugins/lit/lit.js';
 import { customElementReactWrapperPlugin } from 'custom-element-react-wrappers';
 
 /**
@@ -44,7 +45,8 @@ function stringifyDeprecated() {
   };
 }
 
-const plugins = [renameClassElement(), stringifyDeprecated()];
+// The `litelement` option is ignored when `fast` is set, so add the Lit plugins here
+const plugins = [...litPlugin(), renameClassElement(), stringifyDeprecated()];
 
 if (process.env.BUILD_REACT) {
   plugins.push(

@@ -163,3 +163,6 @@ jobs:
 
       - name: Build Toolkit 🏗
         run: jlpm workspaces foreach -tv --include @jupyter/web-components --include @jupyter/react-components run build
+
+      - name: Build Custom Elements Manifest 📋
+        run: jlpm workspace @jupyter/web-components run build:cem
