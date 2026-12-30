@@ -76,9 +76,9 @@ class JupyterButton extends DelegatesAria(FormAssociated(LitElement)) {
    *
    * @public
    * @remarks
+   * HTML Attribute: minimal
    *
    * @deprecated Use {@link scale} `xsmall` instead
-   * HTML Attribute: minimal
    */
   @property({ type: Boolean, reflect: true })
   minimal: boolean;

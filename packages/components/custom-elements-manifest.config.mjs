@@ -1,4 +1,5 @@
 /* global process */
+import { litPlugin } from '@custom-elements-manifest/analyzer/src/features/framework-plugins/lit/lit.js';
 import { customElementReactWrapperPlugin } from 'custom-element-react-wrappers';
 
 /**
@@ -22,7 +23,30 @@ function renameClassElement() {
   };
 }
 
-const plugins = [renameClassElement()];
+/**
+ * Custom element manifest plugin to convert to text the
+ * `@deprecated` comments with an inline tag such as `{@link}`.
+ * The analyzer keeps them as TypeScript nodes, which cannot be
+ * written to the manifest.
+ */
+function stringifyDeprecated() {
+  return {
+    name: 'stringify-deprecated-plugin',
+    moduleLinkPhase({ ts, moduleDoc }) {
+      const visit = item => {
+        if (Array.isArray(item.deprecated)) {
+          item.deprecated = ts.getTextOfJSDocComment(item.deprecated);
+        }
+        item.members?.forEach(visit);
+        item.attributes?.forEach(visit);
+      };
+      moduleDoc.declarations?.forEach(visit);
+    }
+  };
+}
+
+// The `litelement` option is ignored when `fast` is set, so add the Lit plugins here
+const plugins = [...litPlugin(), renameClassElement(), stringifyDeprecated()];
 
 if (process.env.BUILD_REACT) {
   plugins.push(
